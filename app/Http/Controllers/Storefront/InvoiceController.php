@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
 use App\Models\Invoice;
+use App\Models\PaymentReceipt;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -59,5 +60,21 @@ class InvoiceController extends Controller
         ])->setPaper('a4', 'portrait');
 
         return $pdf->download("{$invoice->invoice_number}.pdf");
+    }
+
+    /**
+     * Generate & stream Dompdf official payment receipt.
+     */
+    public function downloadReceiptPdf(string $receiptNumber): HttpResponse
+    {
+        $receipt = PaymentReceipt::with(['invoice', 'payment', 'order'])
+            ->where('receipt_number', $receiptNumber)
+            ->firstOrFail();
+
+        $pdf = Pdf::loadView('pdf.receipt', [
+            'receipt' => $receipt,
+        ])->setPaper('a4', 'portrait');
+
+        return $pdf->download("{$receipt->receipt_number}.pdf");
     }
 }

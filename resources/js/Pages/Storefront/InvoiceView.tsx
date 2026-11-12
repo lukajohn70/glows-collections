@@ -537,7 +537,7 @@ export default function InvoiceView({ invoice, bankDetails }: InvoiceViewProps) 
 
             <div className="divide-y divide-gray-100 text-xs">
               {invoice.receipts.map((rec) => (
-                <div key={rec.id} className="py-3 flex items-center justify-between">
+                <div key={rec.id} className="py-3 flex items-center justify-between gap-4">
                   <div>
                     <div className="font-mono font-bold text-brand-charcoal">
                       {rec.receipt_number}
@@ -546,13 +546,24 @@ export default function InvoiceView({ invoice, bankDetails }: InvoiceViewProps) 
                       Issued on {new Date(rec.issued_at).toLocaleDateString("en-NG", { dateStyle: "medium" })}
                     </div>
                   </div>
-                  <div className="text-right">
-                    <div className="font-bold text-emerald-700 text-sm">
-                      {formatNaira(rec.amount_received)}
+                  <div className="flex items-center space-x-4">
+                    <div className="text-right">
+                      <div className="font-bold text-emerald-700 text-sm">
+                        {formatNaira(rec.amount_received)}
+                      </div>
+                      <div className="text-[10px] text-gray-400">
+                        Balance Remaining: {formatNaira(rec.balance_remaining)}
+                      </div>
                     </div>
-                    <div className="text-[10px] text-gray-400">
-                      Balance Remaining: {formatNaira(rec.balance_remaining)}
-                    </div>
+                    <a
+                      href={`/receipts/${rec.receipt_number}/pdf`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center px-3 py-1.5 rounded-lg border border-brand-emerald-700 text-brand-emerald-700 hover:bg-brand-emerald-50 text-[11px] font-semibold transition"
+                    >
+                      <Download className="w-3.5 h-3.5 mr-1" />
+                      PDF Receipt
+                    </a>
                   </div>
                 </div>
               ))}

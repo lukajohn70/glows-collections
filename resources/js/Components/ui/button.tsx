@@ -10,6 +10,8 @@ const buttonVariants = cva(
       variant: {
         default:
           "bg-brand-emerald-500 text-white shadow hover:bg-brand-emerald-600 active:bg-brand-emerald-700",
+        emerald:
+          "bg-brand-emerald-500 text-white shadow hover:bg-brand-emerald-600 active:bg-brand-emerald-700",
         gold:
           "bg-brand-gold text-brand-charcoal font-semibold shadow hover:bg-brand-gold-600 active:bg-brand-gold-700",
         destructive:

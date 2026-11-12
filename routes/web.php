@@ -6,6 +6,7 @@ use App\Http\Controllers\Storefront\BankTransferSubmissionController;
 use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CatalogueController;
 use App\Http\Controllers\Storefront\CheckoutController;
+use App\Http\Controllers\Storefront\InfoPageController;
 use App\Http\Controllers\Storefront\InvoiceController;
 use App\Http\Controllers\Storefront\OrderTrackingController;
 use App\Http\Controllers\Storefront\PaystackController;
@@ -44,9 +45,10 @@ Route::delete('/cart/{variantId}', [CartController::class, 'destroy'])->name('ca
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 
-// Invoices (Secure guest & user access)
+// Invoices & Receipts (Secure guest & user access)
 Route::get('/invoices/{uuid}', [InvoiceController::class, 'show'])->name('invoices.show');
 Route::get('/invoices/{uuid}/pdf', [InvoiceController::class, 'downloadPdf'])->name('invoices.pdf');
+Route::get('/receipts/{receiptNumber}/pdf', [InvoiceController::class, 'downloadReceiptPdf'])->name('receipts.pdf');
 Route::post('/invoices/{uuid}/bank-transfer', [BankTransferSubmissionController::class, 'store'])->name('invoices.bank_transfer');
 
 // Public Order Tracking (Guests & Clients)
@@ -55,6 +57,15 @@ Route::get('/orders/track/{uuid}', [OrderTrackingController::class, 'show'])->na
 
 // Wishlist
 Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
+
+// Information & Policy Pages
+Route::get('/about', [InfoPageController::class, 'about'])->name('pages.about');
+Route::get('/contact', [InfoPageController::class, 'contact'])->name('pages.contact');
+Route::get('/faq', [InfoPageController::class, 'faq'])->name('pages.faq');
+Route::get('/shipping-policy', [InfoPageController::class, 'shippingPolicy'])->name('pages.shipping_policy');
+Route::get('/returns-policy', [InfoPageController::class, 'returnsPolicy'])->name('pages.returns_policy');
+Route::get('/privacy-policy', [InfoPageController::class, 'privacyPolicy'])->name('pages.privacy_policy');
+Route::get('/terms-and-conditions', [InfoPageController::class, 'terms'])->name('pages.terms');
 
 // Paystack Online Payment Integration
 Route::get('/paystack/initialize/{invoiceUuid}', [PaystackController::class, 'initialize'])->name('paystack.initialize');
@@ -85,7 +96,7 @@ Route::middleware('auth')->group(function () {
 | Admin Command Center (Orders, Invoices, Fulfilment & Reporting)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [\App\Http\Controllers\Admin\AdminDashboardController::class, 'index'])->name('dashboard');
     
     // Orders & Fulfilment

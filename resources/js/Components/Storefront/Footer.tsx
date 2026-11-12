@@ -131,7 +131,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/invoices" className="hover:text-white transition">
+                <Link href="/customer/invoices" className="hover:text-white transition">
                   Invoices & Receipts
                 </Link>
               </li>
@@ -153,6 +153,11 @@ export default function Footer() {
               <li>
                 <Link href="/privacy-policy" className="hover:text-white transition">
                   Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms-and-conditions" className="hover:text-white transition">
+                  Terms & Conditions
                 </Link>
               </li>
             </ul>
