@@ -12,6 +12,7 @@ import {
   Building,
   ShieldCheck,
   CheckCircle,
+  ShoppingBag,
 } from "lucide-react";
 
 interface AdminLayoutProps {
@@ -35,6 +36,12 @@ export default function AdminLayout({
       active: url === "/admin/dashboard",
     },
     {
+      name: "Orders & Fulfilment",
+      href: "/admin/orders",
+      icon: ShoppingBag,
+      active: url.startsWith("/admin/orders"),
+    },
+    {
       name: "Invoices Management",
       href: "/admin/invoices",
       icon: FileText,
@@ -52,6 +59,12 @@ export default function AdminLayout({
       icon: Building,
       active: url.startsWith("/admin/bank-transfers"),
       badge: pendingTransfersCount > 0 ? pendingTransfersCount : undefined,
+    },
+    {
+      name: "Financial Reports & CSV",
+      href: "/admin/reports/financial",
+      icon: CreditCard,
+      active: url.startsWith("/admin/reports"),
     },
   ];
 

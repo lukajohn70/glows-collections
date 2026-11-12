@@ -1,12 +1,15 @@
 <?php
 
+use App\Http\Controllers\Customer\CustomerPortalController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Storefront\BankTransferSubmissionController;
 use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CatalogueController;
 use App\Http\Controllers\Storefront\CheckoutController;
 use App\Http\Controllers\Storefront\InvoiceController;
+use App\Http\Controllers\Storefront\OrderTrackingController;
 use App\Http\Controllers\Storefront\PaystackController;
+use App\Http\Controllers\Storefront\WishlistController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -46,6 +49,13 @@ Route::get('/invoices/{uuid}', [InvoiceController::class, 'show'])->name('invoic
 Route::get('/invoices/{uuid}/pdf', [InvoiceController::class, 'downloadPdf'])->name('invoices.pdf');
 Route::post('/invoices/{uuid}/bank-transfer', [BankTransferSubmissionController::class, 'store'])->name('invoices.bank_transfer');
 
+// Public Order Tracking (Guests & Clients)
+Route::get('/orders/track', [OrderTrackingController::class, 'index'])->name('orders.track');
+Route::get('/orders/track/{uuid}', [OrderTrackingController::class, 'show'])->name('orders.track.show');
+
+// Wishlist
+Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
+
 // Paystack Online Payment Integration
 Route::get('/paystack/initialize/{invoiceUuid}', [PaystackController::class, 'initialize'])->name('paystack.initialize');
 Route::get('/paystack/callback', [PaystackController::class, 'callback'])->name('paystack.callback');
@@ -54,12 +64,15 @@ Route::post('/webhooks/paystack', [PaystackController::class, 'webhook'])->name(
 
 /*
 |--------------------------------------------------------------------------
-| Customer Account & Profile
+| Customer Self-Service Portal
 |--------------------------------------------------------------------------
 */
-Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/dashboard', [CustomerPortalController::class, 'dashboard'])->name('dashboard');
+    Route::get('/customer/orders', [CustomerPortalController::class, 'orders'])->name('customer.orders');
+    Route::get('/customer/orders/{uuid}', [CustomerPortalController::class, 'orderDetail'])->name('customer.orders.show');
+    Route::get('/customer/invoices', [CustomerPortalController::class, 'invoices'])->name('customer.invoices');
+});
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -69,17 +82,31 @@ Route::middleware('auth')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Admin Command Center (Invoices & Payments Management)
+| Admin Command Center (Orders, Invoices, Fulfilment & Reporting)
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [\App\Http\Controllers\Admin\AdminDashboardController::class, 'index'])->name('dashboard');
+    
+    // Orders & Fulfilment
+    Route::get('/orders', [\App\Http\Controllers\Admin\AdminOrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{id}', [\App\Http\Controllers\Admin\AdminOrderController::class, 'show'])->name('orders.show');
+    Route::patch('/orders/{id}/status', [\App\Http\Controllers\Admin\AdminOrderController::class, 'updateStatus'])->name('orders.status');
+    Route::post('/orders/{id}/shipment', [\App\Http\Controllers\Admin\AdminOrderController::class, 'createShipment'])->name('orders.shipment');
+
+    // Invoices Management
     Route::get('/invoices', [\App\Http\Controllers\Admin\AdminInvoiceController::class, 'index'])->name('invoices.index');
     Route::get('/invoices/create', [\App\Http\Controllers\Admin\AdminInvoiceController::class, 'create'])->name('invoices.create');
     Route::post('/invoices', [\App\Http\Controllers\Admin\AdminInvoiceController::class, 'store'])->name('invoices.store');
+    
+    // Bank Transfer Verification
     Route::get('/bank-transfers', [\App\Http\Controllers\Admin\BankTransferVerificationController::class, 'index'])->name('bank_transfers.index');
     Route::post('/bank-transfers/{id}/verify', [\App\Http\Controllers\Admin\BankTransferVerificationController::class, 'verify'])->name('bank_transfers.verify');
     Route::post('/bank-transfers/{id}/reject', [\App\Http\Controllers\Admin\BankTransferVerificationController::class, 'reject'])->name('bank_transfers.reject');
+
+    // Financial Reports & CSV Export
+    Route::get('/reports/financial', [\App\Http\Controllers\Admin\FinancialReportController::class, 'index'])->name('reports.financial');
+    Route::get('/reports/export-csv', [\App\Http\Controllers\Admin\FinancialReportController::class, 'exportCsv'])->name('reports.export_csv');
 });
 
 require __DIR__.'/auth.php';

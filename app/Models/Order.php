@@ -78,4 +78,14 @@ class Order extends Model
     {
         return $this->hasMany(BankTransferSubmission::class);
     }
+
+    public function shipments(): HasMany
+    {
+        return $this->hasMany(Shipment::class);
+    }
+
+    public function latestShipment(): HasOne
+    {
+        return $this->hasOne(Shipment::class)->latestOfMany();
+    }
 }
