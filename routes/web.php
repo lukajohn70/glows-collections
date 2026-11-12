@@ -67,4 +67,19 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+/*
+|--------------------------------------------------------------------------
+| Admin Command Center (Invoices & Payments Management)
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\Admin\AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/invoices', [\App\Http\Controllers\Admin\AdminInvoiceController::class, 'index'])->name('invoices.index');
+    Route::get('/invoices/create', [\App\Http\Controllers\Admin\AdminInvoiceController::class, 'create'])->name('invoices.create');
+    Route::post('/invoices', [\App\Http\Controllers\Admin\AdminInvoiceController::class, 'store'])->name('invoices.store');
+    Route::get('/bank-transfers', [\App\Http\Controllers\Admin\BankTransferVerificationController::class, 'index'])->name('bank_transfers.index');
+    Route::post('/bank-transfers/{id}/verify', [\App\Http\Controllers\Admin\BankTransferVerificationController::class, 'verify'])->name('bank_transfers.verify');
+    Route::post('/bank-transfers/{id}/reject', [\App\Http\Controllers\Admin\BankTransferVerificationController::class, 'reject'])->name('bank_transfers.reject');
+});
+
 require __DIR__.'/auth.php';
