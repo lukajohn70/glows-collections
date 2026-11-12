@@ -218,15 +218,6 @@
         .tpl { font-size: 9.5pt; font-weight: bold; color: #FFF; text-transform: uppercase; letter-spacing: 0.8pt; }
         .tpr { font-size: 12pt; font-weight: bold; color: #C5A059; text-align: right; }
 
-        /* Paid stamp */
-        .paid-stamp {
-            border: 2.5pt solid #059669; color: #059669;
-            font-size: 11pt; font-weight: bold;
-            text-transform: uppercase; letter-spacing: 2pt;
-            padding: 4pt 10pt; border-radius: 3pt;
-            display: inline-block;
-        }
-
         /* Signature */
         .sig { width: 160pt; margin-left: auto; text-align: center; padding-top: 18pt; }
         .sig-line { border-top: 1pt solid #111827; margin-bottom: 4pt; }
@@ -370,12 +361,6 @@
                                 @endif
                             </tr>
                         </table>
-                        @endif
-
-                        @if($invoice->status === 'paid')
-                        <div style="text-align:right; margin-bottom:8pt;">
-                            <span class="paid-stamp">PAID</span>
-                        </div>
                         @endif
 
                         <div class="sig">
