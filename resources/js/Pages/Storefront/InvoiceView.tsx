@@ -189,10 +189,10 @@ export default function InvoiceView({ invoice, bankDetails }: InvoiceViewProps) 
               <div>
                 <GlowsLogo size="md" />
                 <p className="text-xs text-gray-500 mt-3 max-w-xs">
-                  Luxury Ready-to-Wear, Fabrics & Handcrafted Headwear. Lagos, Nigeria.
+                  Luxury Ready-to-Wear, Fabrics & Handcrafted Headwear. Kaduna, Nigeria.
                 </p>
                 <div className="text-xs text-gray-400 mt-1">
-                  care@glowscollections.com &bull; +234 (0) 800 000 0000
+                  care@glowscollections.com &bull; 08078043667
                 </div>
               </div>
 

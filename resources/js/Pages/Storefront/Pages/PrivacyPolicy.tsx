@@ -84,7 +84,7 @@ export default function PrivacyPolicy() {
             5. Contact our Data Protection Officer
           </h2>
           <p>
-            If you wish to review, update, or request the deletion of your personal account data, please contact privacy@glowscollections.com or write to our Lekki atelier in Lagos, Nigeria.
+            If you wish to review, update, or request the deletion of your personal account data, please contact privacy@glowscollections.com or write to our atelier in Kaduna, Nigeria.
           </p>
         </div>
       </div>

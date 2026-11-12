@@ -9,7 +9,7 @@ import {
   Menu,
   X,
   PhoneCall,
-  ChevronDown,
+  MapPin,
 } from "lucide-react";
 
 interface NavbarProps {
@@ -20,111 +20,149 @@ export default function Navbar({ cartCount = 0 }: NavbarProps) {
   const { auth } = usePage<{ auth: { user: any | null } }>().props;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const navLinks = [
-    { name: "Home", href: "/" },
     { name: "Shop All", href: "/shop" },
-    { name: "Men's Fashion", href: "/shop?division=men" },
-    { name: "Women's Fashion", href: "/shop?division=women" },
+    { name: "Men", href: "/shop?division=men" },
+    { name: "Women", href: "/shop?division=women" },
     { name: "Ready-to-Wear", href: "/shop?division=ready-to-wear" },
     { name: "Pleated Skirts", href: "/shop?category=pleated-skirts" },
     { name: "Fabrics", href: "/shop?division=fabrics" },
-    { name: "Headwear & Auto-Gele", href: "/shop?category=headwear" },
-    { name: "About Us", href: "/about" },
+    { name: "Headwear", href: "/shop?category=headwear" },
+    { name: "About", href: "/about" },
     { name: "Contact", href: "/contact" },
   ];
 
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      window.location.href = `/shop?search=${encodeURIComponent(searchQuery.trim())}`;
+    }
+  };
+
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-brand-cream-dark transition-all">
-      {/* Upper Main Nav Row */}
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-brand-gold/20 shadow-sm transition-all">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
-          {/* Mobile hamburger button */}
-          <div className="flex items-center lg:hidden">
+          
+          {/* Left: Mobile hamburger & search */}
+          <div className="flex items-center space-x-1 lg:hidden">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 text-brand-charcoal hover:text-brand-emerald-500 focus:outline-none"
+              className="p-2 text-brand-charcoal hover:text-brand-emerald-700 focus:outline-none"
               aria-label="Toggle navigation menu"
             >
-              {mobileMenuOpen ? (
-                <X className="w-6 h-6" />
-              ) : (
-                <Menu className="w-6 h-6" />
-              )}
+              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
             <button
               onClick={() => setSearchOpen(!searchOpen)}
-              className="p-2 text-brand-charcoal hover:text-brand-emerald-500 ml-1"
-              aria-label="Search"
+              className="p-2 text-brand-charcoal hover:text-brand-emerald-700"
+              aria-label="Search catalogue"
             >
               <Search className="w-5 h-5" />
             </button>
           </div>
 
-          {/* Desktop Left: Quick Assistance WhatsApp */}
-          <div className="hidden lg:flex items-center space-x-3 text-xs text-brand-charcoal">
-            <a
-              href="https://wa.me/2348000000000?text=Hello%20Glows%20Collections,%20I%20would%20like%20to%20inquire%20about%20an%20order"
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center space-x-1.5 text-brand-emerald-600 hover:text-brand-emerald-700 font-medium bg-brand-emerald-50 px-3 py-1.5 rounded-full border border-brand-emerald-200 transition"
-            >
-              <PhoneCall className="w-3.5 h-3.5" />
-              <span>WhatsApp Assisted Orders</span>
-            </a>
-          </div>
-
-          {/* Center Brand Logo */}
-          <div className="flex-1 flex justify-center lg:flex-initial">
-            <Link href="/" className="group">
-              <GlowsLogo size="md" />
+          {/* Brand Logo (Full Logo) */}
+          <div className="flex-shrink-0 flex items-center">
+            <Link href="/" className="inline-block hover:opacity-90 transition">
+              <GlowsLogo size="sm" />
             </Link>
           </div>
 
-          {/* Right Action Icons */}
-          <div className="flex items-center space-x-4 sm:space-x-5">
+          {/* Desktop Navigation Links */}
+          <nav className="hidden xl:flex items-center space-x-6 text-[12px] font-medium uppercase tracking-wider text-brand-charcoal">
+            {navLinks.map((link) => (
+              <Link
+                key={link.name}
+                href={link.href}
+                className="hover:text-brand-emerald-700 transition-colors py-1 relative after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-brand-gold hover:after:w-full after:transition-all"
+              >
+                {link.name}
+              </Link>
+            ))}
+          </nav>
+
+          {/* Compact nav for intermediate screens (lg) */}
+          <nav className="hidden lg:flex xl:hidden items-center space-x-4 text-[11px] font-medium uppercase tracking-wider text-brand-charcoal">
+            {navLinks.slice(0, 6).map((link) => (
+              <Link
+                key={link.name}
+                href={link.href}
+                className="hover:text-brand-emerald-700 transition-colors"
+              >
+                {link.name}
+              </Link>
+            ))}
+            <Link
+              href="/contact"
+              className="hover:text-brand-emerald-700 transition-colors"
+            >
+              Contact
+            </Link>
+          </nav>
+
+          {/* Right Action Icons & WhatsApp Concierge */}
+          <div className="flex items-center space-x-3 sm:space-x-4">
+            {/* WhatsApp Concierge Pill */}
+            <a
+              href="https://wa.me/2348078043667?text=Hello%20Glows%20Collections,%20I%20would%20like%20to%20inquire%20about%20an%20order"
+              target="_blank"
+              rel="noreferrer"
+              className="hidden md:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold tracking-wide transition shadow-sm"
+              title="Chat directly with Kaduna atelier"
+            >
+              <PhoneCall className="w-3.5 h-3.5 text-emerald-600" />
+              <span>08078043667</span>
+            </a>
+
+            {/* Desktop Search Toggle */}
             <button
               onClick={() => setSearchOpen(!searchOpen)}
-              className="hidden lg:flex items-center text-brand-charcoal hover:text-brand-emerald-500 transition"
+              className="hidden lg:flex items-center text-brand-charcoal hover:text-brand-emerald-700 transition p-1"
               aria-label="Search catalogue"
             >
               <Search className="w-5 h-5" />
             </button>
 
+            {/* Wishlist Icon */}
             <Link
               href="/wishlist"
-              className="text-brand-charcoal hover:text-brand-emerald-500 transition relative"
+              className="text-brand-charcoal hover:text-brand-emerald-700 transition p-1 relative"
               aria-label="Wishlist"
             >
               <Heart className="w-5 h-5" />
             </Link>
 
+            {/* User Account */}
             {auth.user ? (
               <Link
                 href="/dashboard"
-                className="flex items-center space-x-1.5 text-sm font-medium text-brand-emerald-700 hover:text-brand-emerald-800 transition"
+                className="flex items-center space-x-1 text-xs font-semibold text-brand-emerald-800 hover:text-brand-emerald-950 transition p-1"
               >
                 <User className="w-5 h-5" />
-                <span className="hidden md:inline">{auth.user.name.split(" ")[0]}</span>
+                <span className="hidden sm:inline">{auth.user.name.split(" ")[0]}</span>
               </Link>
             ) : (
               <Link
                 href="/login"
-                className="text-brand-charcoal hover:text-brand-emerald-500 transition flex items-center space-x-1 text-sm font-medium"
+                className="text-brand-charcoal hover:text-brand-emerald-700 transition flex items-center space-x-1 text-xs font-semibold p-1"
               >
                 <User className="w-5 h-5" />
-                <span className="hidden md:inline">Account</span>
+                <span className="hidden sm:inline">Sign In</span>
               </Link>
             )}
 
+            {/* Shopping Bag */}
             <Link
               href="/cart"
-              className="relative flex items-center text-brand-charcoal hover:text-brand-emerald-500 transition p-1"
+              className="relative flex items-center text-brand-charcoal hover:text-brand-emerald-700 transition p-1.5"
               aria-label="Shopping Cart"
             >
-              <ShoppingBag className="w-6 h-6 text-brand-emerald-600" />
+              <ShoppingBag className="w-6 h-6 text-brand-emerald-800" />
               {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-brand-gold text-white text-[10px] font-bold rounded-full h-5 w-5 flex items-center justify-center shadow">
+                <span className="absolute -top-1 -right-1 bg-brand-gold text-brand-charcoal text-[10px] font-bold rounded-full h-5 w-5 flex items-center justify-center shadow">
                   {cartCount}
                 </span>
               )}
@@ -133,31 +171,43 @@ export default function Navbar({ cartCount = 0 }: NavbarProps) {
         </div>
       </div>
 
-      {/* Desktop Secondary Horizontal Navigation Bar */}
-      <nav className="hidden lg:block bg-brand-cream/80 border-t border-brand-cream-dark">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ul className="flex items-center justify-center space-x-8 py-3 text-xs font-medium uppercase tracking-widest text-brand-charcoal">
-            {navLinks.map((link) => (
-              <li key={link.name}>
-                <Link
-                  href={link.href}
-                  className="hover:text-brand-emerald-600 transition-colors py-1 relative after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-brand-emerald-500 hover:after:w-full after:transition-all"
-                >
-                  {link.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
+      {/* Expandable Search Bar */}
+      {searchOpen && (
+        <div className="bg-brand-cream/80 border-t border-brand-gold/20 py-3.5 px-4 sm:px-8 transition-all">
+          <form onSubmit={handleSearchSubmit} className="max-w-3xl mx-auto flex items-center space-x-3">
+            <Search className="w-5 h-5 text-brand-emerald-700 flex-shrink-0" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search ready-to-wear, fabrics, pleated skirts, fascinators, auto-gele in Kaduna & nationwide..."
+              className="w-full bg-transparent border-none focus:ring-0 text-xs sm:text-sm text-brand-charcoal placeholder-gray-500"
+              autoFocus
+            />
+            <button
+              type="submit"
+              className="px-3 py-1 bg-brand-emerald-700 text-white rounded text-xs font-semibold hover:bg-brand-emerald-800 transition"
+            >
+              Search
+            </button>
+            <button
+              type="button"
+              onClick={() => setSearchOpen(false)}
+              className="text-xs uppercase font-medium text-gray-500 hover:text-gray-800 ml-2"
+            >
+              Close
+            </button>
+          </form>
         </div>
-      </nav>
+      )}
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm">
-          <div className="fixed inset-y-0 left-0 max-w-xs w-full bg-white shadow-xl z-50 p-6 overflow-y-auto flex flex-col justify-between">
+        <div className="lg:hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm">
+          <div className="fixed inset-y-0 left-0 max-w-xs w-full bg-white shadow-2xl z-50 p-6 overflow-y-auto flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between pb-6 border-b border-gray-100">
-                <GlowsLogo size="sm" />
+              <div className="flex items-center justify-between pb-5 border-b border-gray-100">
+                <GlowsLogo size="xs" />
                 <button
                   onClick={() => setMobileMenuOpen(false)}
                   className="p-1 rounded-md text-gray-400 hover:text-gray-600"
@@ -166,13 +216,28 @@ export default function Navbar({ cartCount = 0 }: NavbarProps) {
                 </button>
               </div>
 
-              <div className="mt-6 space-y-1">
+              {/* Mobile Search Input */}
+              <form onSubmit={handleSearchSubmit} className="mt-4">
+                <div className="flex items-center bg-gray-50 rounded-lg px-3 py-2 border border-gray-200">
+                  <Search className="w-4 h-4 text-gray-400 mr-2" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search collections..."
+                    className="w-full bg-transparent border-none p-0 text-xs text-brand-charcoal focus:ring-0"
+                  />
+                </div>
+              </form>
+
+              {/* Navigation Links */}
+              <div className="mt-5 space-y-1">
                 {navLinks.map((link) => (
                   <Link
                     key={link.name}
                     href={link.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block px-3 py-2.5 rounded-md text-sm font-medium text-brand-charcoal hover:bg-brand-emerald-50 hover:text-brand-emerald-700 transition"
+                    className="block px-3 py-2.5 rounded-md text-xs font-semibold uppercase tracking-wider text-brand-charcoal hover:bg-brand-emerald-50 hover:text-brand-emerald-700 transition"
                   >
                     {link.name}
                   </Link>
@@ -180,62 +245,50 @@ export default function Navbar({ cartCount = 0 }: NavbarProps) {
               </div>
             </div>
 
-            <div className="pt-6 border-t border-gray-100 space-y-3">
+            {/* Mobile Footer / Concierge */}
+            <div className="pt-6 border-t border-gray-100 space-y-3 text-xs">
+              <div className="flex items-center space-x-2 text-gray-500 text-[11px]">
+                <MapPin className="w-3.5 h-3.5 text-brand-gold" />
+                <span>Kaduna, Nigeria</span>
+              </div>
+
               <a
-                href="https://wa.me/2348000000000"
+                href="https://wa.me/2348078043667"
                 target="_blank"
                 rel="noreferrer"
-                className="w-full flex items-center justify-center space-x-2 py-2.5 px-4 rounded-md bg-emerald-600 text-white text-xs font-semibold tracking-wider uppercase shadow"
+                className="w-full flex items-center justify-center space-x-2 py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold tracking-wider uppercase shadow transition"
               >
                 <PhoneCall className="w-4 h-4" />
-                <span>Order via WhatsApp</span>
+                <span>WhatsApp: 08078043667</span>
               </a>
 
               {auth.user ? (
                 <Link
                   href="/dashboard"
-                  className="block text-center py-2 text-sm text-brand-emerald-700 font-semibold"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block text-center py-2 text-xs text-brand-emerald-800 font-bold"
                 >
                   My Account Dashboard
                 </Link>
               ) : (
-                <div className="grid grid-cols-2 gap-2 text-center text-xs font-medium">
+                <div className="grid grid-cols-2 gap-2 text-center font-semibold pt-1">
                   <Link
                     href="/login"
-                    className="py-2 border border-brand-emerald-500 rounded text-brand-emerald-700"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="py-2 border border-brand-emerald-700 rounded-lg text-brand-emerald-700"
                   >
                     Sign In
                   </Link>
                   <Link
                     href="/register"
-                    className="py-2 bg-brand-emerald-500 rounded text-white"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="py-2 bg-brand-emerald-700 rounded-lg text-white"
                   >
                     Register
                   </Link>
                 </div>
               )}
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Expandable Search Overlay */}
-      {searchOpen && (
-        <div className="bg-white border-b border-brand-cream-dark py-4 px-4 sm:px-8 transition-all">
-          <div className="max-w-3xl mx-auto flex items-center space-x-3">
-            <Search className="w-5 h-5 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search ready-to-wear, fabrics, pleated skirts, auto-gele, fascinators..."
-              className="w-full border-none focus:ring-0 text-sm text-brand-charcoal placeholder-gray-400"
-              autoFocus
-            />
-            <button
-              onClick={() => setSearchOpen(false)}
-              className="text-xs uppercase font-medium text-gray-500 hover:text-gray-800"
-            >
-              Close
-            </button>
           </div>
         </div>
       )}

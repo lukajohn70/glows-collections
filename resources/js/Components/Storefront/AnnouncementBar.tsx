@@ -1,23 +1,32 @@
 import React from "react";
-import { Sparkles, Truck, ShieldCheck } from "lucide-react";
+import { Sparkles, Truck, Phone, MapPin } from "lucide-react";
 
 export default function AnnouncementBar() {
   return (
-    <div className="bg-brand-emerald-900 text-brand-gold-200 text-xs py-2 px-4 border-b border-brand-gold/20">
+    <div className="bg-brand-emerald-950 text-brand-gold-200 text-[11px] py-2 px-4 border-b border-brand-gold/30">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         <div className="hidden sm:flex items-center space-x-2">
-          <Truck className="w-3.5 h-3.5 text-brand-gold" />
-          <span>Nationwide Delivery across all 36 Nigerian States & FCT</span>
+          <MapPin className="w-3.5 h-3.5 text-brand-gold" />
+          <span>Kaduna, Nigeria &bull; Nationwide Doorstep Delivery</span>
         </div>
-        <div className="flex items-center space-x-1 mx-auto sm:mx-0">
-          <Sparkles className="w-3.5 h-3.5 text-brand-gold" />
-          <span className="font-medium tracking-wide">
-            New Festive Ready-to-Wear & Luxury Auto-Gele Collections Now In Stock
+
+        <div className="flex items-center space-x-1.5 mx-auto sm:mx-0">
+          <Sparkles className="w-3.5 h-3.5 text-brand-gold animate-pulse" />
+          <span className="font-medium tracking-wide text-brand-cream">
+            Timeless Elegance, Beautifully Crafted &bull; New Festive Collections In Stock
           </span>
         </div>
-        <div className="hidden md:flex items-center space-x-2">
-          <ShieldCheck className="w-3.5 h-3.5 text-brand-gold" />
-          <span>Verified Bank Transfer & Paystack Secured</span>
+
+        <div className="hidden md:flex items-center space-x-2 text-brand-gold">
+          <Phone className="w-3.5 h-3.5" />
+          <a
+            href="https://wa.me/2348078043667"
+            target="_blank"
+            rel="noreferrer"
+            className="hover:underline font-semibold"
+          >
+            Tel / WhatsApp: 08078043667
+          </a>
         </div>
       </div>
     </div>

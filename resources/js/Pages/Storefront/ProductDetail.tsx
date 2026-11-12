@@ -95,7 +95,7 @@ export default function ProductDetail({ product, relatedProducts }: ProductDetai
     );
   };
 
-  const whatsappInquiryUrl = `https://wa.me/2348000000000?text=${encodeURIComponent(
+  const whatsappInquiryUrl = `https://wa.me/2348078043667?text=${encodeURIComponent(
     `Hello Glows Collections, I am interested in ordering: ${product.name} (SKU: ${
       selectedVariant?.sku || product.sku
     }). Variant: ${selectedVariant?.size || "Default"} / ${selectedVariant?.color || ""}. Quantity: ${quantity}${

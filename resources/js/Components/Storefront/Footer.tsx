@@ -67,11 +67,11 @@ export default function Footer() {
             <div className="space-y-2 text-xs text-gray-300 pt-2">
               <div className="flex items-center space-x-2">
                 <MapPin className="w-4 h-4 text-brand-gold" />
-                <span>Lagos, Nigeria — Nationwide Fulfilment</span>
+                <span>Kaduna, Nigeria — Nationwide Fulfilment</span>
               </div>
               <div className="flex items-center space-x-2">
                 <Phone className="w-4 h-4 text-brand-gold" />
-                <span>+234 (0) 800 000 0000</span>
+                <a href="tel:08078043667" className="hover:text-brand-gold transition">08078043667</a>
               </div>
               <div className="flex items-center space-x-2">
                 <Mail className="w-4 h-4 text-brand-gold" />

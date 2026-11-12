@@ -20,7 +20,7 @@ export default function Contact() {
     setSubmitted(true);
   };
 
-  const whatsappConciergeNumber = "+2348000000000";
+  const whatsappConciergeNumber = "+2348078043667";
   const whatsappUrl = `https://wa.me/${whatsappConciergeNumber}?text=${encodeURIComponent(
     "Hello Glows Collections, I would like to inquire about your collections and bespoke ordering."
   )}`;
@@ -50,23 +50,23 @@ export default function Contact() {
           <div className="space-y-6">
             <div className="bg-brand-cream/80 border border-brand-gold/30 rounded-2xl p-6 space-y-5">
               <h2 className="font-serif text-xl font-bold text-brand-charcoal">
-                Atelier & Showroom
+                Atelier & Concierge
               </h2>
 
               <div className="space-y-4 text-xs text-gray-700">
                 <div className="flex items-start space-x-3">
                   <MapPin className="w-5 h-5 text-brand-emerald-700 shrink-0 mt-0.5" />
                   <div>
-                    <strong className="block text-brand-charcoal">Showroom & Studio</strong>
-                    <span>14 Admiralty Way, Lekki Phase 1, Lagos, Nigeria</span>
+                    <strong className="block text-brand-charcoal">Atelier & Fulfilment Hub</strong>
+                    <span>Kaduna, Nigeria — Serving Kaduna and Nationwide</span>
                   </div>
                 </div>
 
                 <div className="flex items-start space-x-3">
                   <Phone className="w-5 h-5 text-brand-emerald-700 shrink-0 mt-0.5" />
                   <div>
-                    <strong className="block text-brand-charcoal">Direct Line</strong>
-                    <span>+234 (0) 800 000 0000</span>
+                    <strong className="block text-brand-charcoal">Direct Line & WhatsApp</strong>
+                    <a href="tel:08078043667" className="hover:text-brand-emerald-800 font-bold">08078043667</a>
                   </div>
                 </div>
 

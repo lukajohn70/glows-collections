@@ -85,7 +85,7 @@ export default function ReturnsPolicy() {
               <div className="font-mono font-bold text-brand-emerald-800">STEP 2</div>
               <h4 className="font-semibold text-brand-charcoal">Courier Return</h4>
               <p className="text-gray-500">
-                Pack the item securely in its original packaging and dispatch via courier to our Lekki atelier in Lagos.
+                Pack the item securely in its original packaging and dispatch via courier to our atelier in Kaduna, Nigeria.
               </p>
             </div>
 

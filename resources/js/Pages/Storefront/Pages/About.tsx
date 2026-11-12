@@ -39,7 +39,7 @@ export default function About() {
               A Philosophy of Distinction & African Grace
             </h2>
             <p className="text-gray-600 text-sm leading-relaxed">
-              At Glows Collections, we believe true elegance doesn’t scream; it radiates. From our flagship atelier in Lagos, we craft refined ready-to-wear collections, precision-engineered pleated skirts, handcrafted fascinators, and bespoke auto-gele crowns that celebrate regal African femininity and charismatic masculine composure.
+              At Glows Collections, we believe true elegance doesn’t scream; it radiates. From our flagship atelier in Kaduna, Nigeria, we craft refined ready-to-wear collections, precision-engineered pleated skirts, handcrafted fascinators, and bespoke auto-gele crowns that celebrate regal African femininity and charismatic masculine composure.
             </p>
             <p className="text-gray-600 text-sm leading-relaxed">
               Every garment is cut from hand-selected premium textiles—from raw silks, brocades, and fine cashmeres to crisp cotton voiles. We respect both traditional craftsmanship and modern convenience, providing seamless assisted ordering and direct courier fulfilment across Nigeria.
@@ -59,7 +59,7 @@ export default function About() {
               </div>
               <div className="pt-6 border-t border-white/10 text-xs">
                 <span className="font-serif italic text-brand-gold text-lg block">Creative Directorate</span>
-                <span className="text-gray-400">Glows Collections Atelier, Lagos</span>
+                <span className="text-gray-400">Glows Collections Atelier, Kaduna, Nigeria</span>
               </div>
             </div>
           </div>
