@@ -11,4 +11,9 @@ export type PageProps<
     auth: {
         user: User;
     };
+    cartCount?: number;
+    flash?: {
+        success?: string;
+        error?: string;
+    };
 };
