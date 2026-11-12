@@ -2,9 +2,8 @@ import React from "react";
 
 interface GlowsLogoProps {
   className?: string;
-  size?: "xs" | "sm" | "md" | "lg";
+  size?: "xs" | "sm" | "md" | "lg" | "xl";
   inverted?: boolean;
-  withTagline?: boolean;
   iconOnly?: boolean;
 }
 
@@ -12,67 +11,54 @@ export default function GlowsLogo({
   className = "",
   size = "md",
   inverted = false,
-  withTagline = true,
   iconOnly = false,
 }: GlowsLogoProps) {
-  const imgSizes = {
-    xs: "h-6 w-6",
-    sm: "h-8 w-8",
-    md: "h-11 w-11",
-    lg: "h-16 w-16",
+  if (iconOnly) {
+    const iconSizes = {
+      xs: "h-6 w-6",
+      sm: "h-8 w-8",
+      md: "h-11 w-11",
+      lg: "h-16 w-16",
+      xl: "h-24 w-24",
+    };
+
+    return (
+      <div className={`inline-flex items-center justify-center ${className}`}>
+        <img
+          src="/images/icon-sm.png"
+          alt="Glows Collections Emblem"
+          className={`${iconSizes[size]} object-contain drop-shadow-sm transition-transform duration-300 hover:scale-105 shrink-0`}
+          loading="eager"
+        />
+      </div>
+    );
+  }
+
+  // Full Logo
+  const fullLogoSizes = {
+    xs: "h-8 w-auto max-w-[90px]",
+    sm: "h-11 w-auto max-w-[130px]",
+    md: "h-14 sm:h-16 w-auto max-w-[180px]",
+    lg: "h-20 sm:h-24 w-auto max-w-[240px]",
+    xl: "h-28 sm:h-32 w-auto max-w-[320px]",
   };
 
-  const textSizes = {
-    xs: "text-sm",
-    sm: "text-base",
-    md: "text-xl",
-    lg: "text-2xl sm:text-3xl",
-  };
+  const imageSrc = size === "xl" || size === "lg" ? "/images/full-logo.png" : "/images/full-logo-sm.png";
 
   return (
-    <div className={`flex items-center space-x-2.5 ${className}`}>
-      {/* Brand Emblem Image */}
+    <div
+      className={`inline-flex items-center justify-center transition-all duration-300 ${
+        inverted
+          ? "bg-white/95 px-3 py-1.5 rounded-xl shadow-sm border border-brand-gold/40 hover:bg-white"
+          : "hover:opacity-95"
+      } ${className}`}
+    >
       <img
-        src="/images/logo-sm.png"
-        alt="Glows Collections Emblem"
-        className={`${imgSizes[size]} object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105 shrink-0`}
+        src={imageSrc}
+        alt="Glows Collections - Timeless Elegance, Beautifully Crafted"
+        className={`${fullLogoSizes[size]} object-contain shrink-0`}
         loading="eager"
       />
-
-      {!iconOnly && (
-        <div className="flex flex-col justify-center">
-          <div className="flex items-center space-x-1.5 leading-none">
-            <span
-              className={`font-serif tracking-widest font-bold uppercase transition-colors ${
-                inverted ? "text-white" : "text-brand-emerald-700"
-              } ${textSizes[size]}`}
-            >
-              Glows
-            </span>
-            <span
-              className={`font-serif tracking-widest font-light uppercase transition-colors ${
-                inverted ? "text-brand-gold-300" : "text-brand-gold"
-              } ${textSizes[size]}`}
-            >
-              Collections
-            </span>
-          </div>
-
-          {withTagline && size !== "xs" && (
-            <div className="flex items-center space-x-1.5 mt-1 leading-none">
-              <span className={`h-px w-2.5 ${inverted ? "bg-brand-gold-300/40" : "bg-brand-gold/60"}`} />
-              <span
-                className={`text-[8.5px] uppercase tracking-[0.22em] font-sans font-medium ${
-                  inverted ? "text-white/70" : "text-brand-charcoal/70"
-                }`}
-              >
-                Timeless Elegance
-              </span>
-              <span className={`h-px w-2.5 ${inverted ? "bg-brand-gold-300/40" : "bg-brand-gold/60"}`} />
-            </div>
-          )}
-        </div>
-      )}
     </div>
   );
 }

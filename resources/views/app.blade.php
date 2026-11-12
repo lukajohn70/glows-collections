@@ -9,7 +9,7 @@
         <!-- Favicon -->
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
         <link rel="icon" type="image/x-icon" href="/favicon.ico">
-        <link rel="apple-touch-icon" href="/images/logo-sm.png">
+        <link rel="apple-touch-icon" href="/images/icon-sm.png">
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">

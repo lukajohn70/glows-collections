@@ -1,5 +1,5 @@
 @php
-    $logoPath = public_path('images/logo-sm.png');
+    $logoPath = public_path('images/full-logo-sm.png');
     $logoBase64 = file_exists($logoPath) ? base64_encode(file_get_contents($logoPath)) : '';
 @endphp
 <!DOCTYPE html>
@@ -75,10 +75,11 @@
             vertical-align: top;
         }
         .brand-logo {
-            width: 54px;
-            height: 54px;
+            width: 105px;
+            height: 105px;
             object-fit: contain;
-            margin-bottom: 4px;
+            margin-bottom: 2px;
+            margin-left: -5px;
         }
         .company-name {
             font-size: 16px;
@@ -406,11 +407,12 @@
                 <td style="width: 55%;">
                     @if($logoBase64)
                         <img src="data:image/png;base64,{{ $logoBase64 }}" class="brand-logo" alt="Glows Collections">
+                    @else
+                        <div class="company-name">Glows Collections</div>
+                        <div class="company-tagline">Timeless Elegance, Beautifully Crafted</div>
                     @endif
-                    <div class="company-name">Glows Collections</div>
-                    <div class="company-tagline">Timeless Elegance, Beautifully Crafted</div>
 
-                    <div style="margin-top: 8px;">
+                    <div style="margin-top: 6px;">
                         <div class="section-label">INVOICE TO:</div>
                         <div class="client-name">{{ $invoice->customer_name }}</div>
                         <table class="client-info-table">
