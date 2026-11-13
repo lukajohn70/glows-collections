@@ -5,6 +5,7 @@ import AnnouncementBar from "@/Components/Storefront/AnnouncementBar";
 import Navbar from "@/Components/Storefront/Navbar";
 import Footer from "@/Components/Storefront/Footer";
 import Toaster from "@/Components/Storefront/Toaster";
+import WhatsAppConciergeButton from "@/Components/Storefront/WhatsAppConciergeButton";
 import { useNotification } from "@/Contexts/NotificationContext";
 
 interface StorefrontLayoutProps {
@@ -61,6 +62,7 @@ export default function StorefrontLayout({
       <Navbar cartCount={effectiveCartCount} />
       <main className="flex-1">{children}</main>
       <Footer />
+      <WhatsAppConciergeButton />
       <Toaster />
     </div>
   );

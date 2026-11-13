@@ -10,6 +10,7 @@ import GlowsLogo from "@/Components/Brand/GlowsLogo";
 import {
   Download,
   Mail,
+  MessageCircle,
   CreditCard,
   Building,
   CheckCircle,
@@ -181,25 +182,38 @@ export default function InvoiceView({ invoice, bankDetails }: InvoiceViewProps) 
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <a
+              href={`https://wa.me/2348078043667?text=${encodeURIComponent(
+                `Hello Glows Collections, I am inquiring regarding Invoice #${invoice.invoice_number} (Total: ₦${Number(invoice.total_amount).toLocaleString()}, Balance Due: ₦${Number(invoice.balance_due).toLocaleString()}). Link: ${typeof window !== "undefined" ? window.location.href : ""}`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center h-10 px-3.5 rounded-md bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-semibold transition shadow-sm"
+              title="Chat with Kaduna atelier on WhatsApp regarding this invoice"
+            >
+              <MessageCircle className="w-4 h-4 mr-1.5" />
+              WhatsApp Atelier
+            </a>
+
             <button
               type="button"
               disabled={isEmailing}
               onClick={handleEmailPdf}
-              className="inline-flex items-center justify-center h-10 px-4 rounded-md border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 transition shadow-sm"
+              className="inline-flex items-center justify-center h-10 px-3.5 rounded-md border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 transition shadow-sm"
               title="Send A4 PDF invoice to customer email address"
             >
               <Mail className="w-4 h-4 mr-1.5 text-brand-emerald-700" />
-              {isEmailing ? "Sending..." : "Email PDF to Me"}
+              {isEmailing ? "Sending..." : "Email PDF"}
             </button>
 
             <a
               href={`/invoices/${invoice.uuid}/pdf`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center h-10 px-4 rounded-md border border-brand-emerald-500 bg-white text-xs font-semibold text-brand-emerald-700 hover:bg-brand-emerald-50 transition shadow-sm"
+              className="inline-flex items-center justify-center h-10 px-3.5 rounded-md border border-brand-emerald-500 bg-white text-xs font-semibold text-brand-emerald-700 hover:bg-brand-emerald-50 transition shadow-sm"
             >
               <Download className="w-4 h-4 mr-1.5" />
-              Download Official PDF
+              Download PDF
             </a>
           </div>
         </div>

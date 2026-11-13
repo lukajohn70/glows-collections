@@ -13,6 +13,7 @@ import {
   Truck,
   ShieldCheck,
   PhoneCall,
+  MessageCircle,
   Check,
   AlertCircle,
   Scissors,
@@ -112,11 +113,7 @@ export default function ProductDetail({ product, relatedProducts }: ProductDetai
   };
 
   const whatsappInquiryUrl = `https://wa.me/2348078043667?text=${encodeURIComponent(
-    `Hello Glows Collections, I am interested in ordering: ${product.name} (SKU: ${
-      selectedVariant?.sku || product.sku
-    }). Variant: ${selectedVariant?.size || "Default"} / ${selectedVariant?.color || ""}. Quantity: ${quantity}${
-      isFabric ? " metres" : ""
-    }. Could you please assist with an invoice?`
+    `Hello Glows Collections Atelier (Kaduna)! 🌟\n\nI would like to order this piece:\n• Product: ${product.name}\n• SKU: ${selectedVariant?.sku || product.sku}\n• Selection: ${selectedVariant?.size || "Standard"}${selectedVariant?.color ? ` / ${selectedVariant.color}` : ""}\n• Quantity: ${quantity} ${isFabric ? "metre(s)" : "piece(s)"}\n• Total: ₦${totalPrice.toLocaleString()}\n\nPage Link: ${typeof window !== "undefined" ? window.location.href : ""}\n\nPlease confirm availability and share bespoke delivery/payment details.`
   )}`;
 
   return (
@@ -304,10 +301,10 @@ export default function ProductDetail({ product, relatedProducts }: ProductDetai
                 <a
                   href={whatsappInquiryUrl}
                   target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center justify-center space-x-2 px-6 py-3 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs uppercase font-semibold tracking-wider transition shadow-md"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center space-x-2 px-6 py-3 rounded-md bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs uppercase font-semibold tracking-wider transition shadow-md"
                 >
-                  <PhoneCall className="w-4 h-4" />
+                  <MessageCircle className="w-4 h-4" />
                   <span>Order on WhatsApp</span>
                 </a>
               </div>

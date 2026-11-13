@@ -4,7 +4,7 @@ import AdminLayout from "@/Layouts/AdminLayout";
 import { Button } from "@/Components/ui/button";
 import { Badge } from "@/Components/ui/badge";
 import { formatNaira } from "@/lib/utils";
-import { PlusCircle, Search, Download, ExternalLink, Mail } from "lucide-react";
+import { PlusCircle, Search, Download, ExternalLink, Mail, MessageCircle } from "lucide-react";
 
 interface Invoice {
   id: number;
@@ -12,6 +12,7 @@ interface Invoice {
   invoice_number: string;
   customer_name: string;
   customer_email: string;
+  customer_phone?: string;
   total_amount: string;
   amount_paid: string;
   balance_due: string;
@@ -171,6 +172,19 @@ export default function InvoicesIndex({ invoices, filters }: InvoicesIndexProps)
                         >
                           <Mail className="w-3.5 h-3.5 inline ml-1" />
                         </button>
+                      )}
+                      {inv.customer_phone && (
+                        <a
+                          href={`https://wa.me/${inv.customer_phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
+                            `Hello ${inv.customer_name}, here is your official Glows Collections invoice #${inv.invoice_number} for ₦${Number(inv.total_amount).toLocaleString()}: ${typeof window !== "undefined" ? window.location.origin : ""}/invoices/${inv.uuid}`
+                          )}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-gray-400 hover:text-emerald-600 transition inline-flex items-center"
+                          title={`Share invoice on WhatsApp with ${inv.customer_name} (${inv.customer_phone})`}
+                        >
+                          <MessageCircle className="w-3.5 h-3.5 inline ml-1 text-emerald-600" />
+                        </a>
                       )}
                     </td>
                   </tr>

@@ -4,7 +4,7 @@ import StorefrontLayout from "@/Layouts/StorefrontLayout";
 import { Button } from "@/Components/ui/button";
 import { formatNaira } from "@/lib/utils";
 import { useWishlist } from "@/Contexts/WishlistContext";
-import { Trash2, ShoppingBag, ArrowRight, ShieldCheck, Truck, ArrowLeft, Heart } from "lucide-react";
+import { Trash2, ShoppingBag, ArrowRight, ShieldCheck, Truck, ArrowLeft, Heart, MessageCircle } from "lucide-react";
 
 interface CartItem {
   key: string;
@@ -34,6 +34,23 @@ interface CartProps {
 
 export default function Cart({ cart }: CartProps) {
   const { toggleWishlist } = useWishlist();
+
+  const whatsappCartUrl = React.useMemo(() => {
+    if (!cart.items || cart.items.length === 0) return "#";
+
+    let msg = "Hello Glows Collections Atelier (Kaduna)! 🌟\n\nI would like to place an order for the items in my shopping bag:\n\n";
+    cart.items.forEach((item, index) => {
+      const details = [item.size, item.color].filter(Boolean).join(" / ");
+      msg += `${index + 1}. *${item.name}* ${details ? `(${details})` : ""}\n`;
+      msg += `   • Qty: ${item.quantity}${item.is_fabric ? "m" : ""}\n`;
+      msg += `   • Line Total: ₦${Number(item.line_total).toLocaleString()}\n\n`;
+    });
+    msg += `*Bag Subtotal:* ₦${Number(cart.subtotal).toLocaleString()}\n\n`;
+    msg += "Please confirm piece availability and share payment/delivery instructions. Thank you!";
+
+    return `https://wa.me/2348078043667?text=${encodeURIComponent(msg)}`;
+  }, [cart]);
+
   const handleUpdateQuantity = (variantId: number, qty: number) => {
     if (qty <= 0) {
       handleRemoveItem(variantId);
@@ -205,7 +222,7 @@ export default function Cart({ cart }: CartProps) {
                   </div>
                 </div>
 
-                <div className="space-y-2 pt-2">
+                <div className="space-y-2.5 pt-2">
                   <Button
                     asChild
                     variant="gold"
@@ -218,7 +235,17 @@ export default function Cart({ cart }: CartProps) {
                     </Link>
                   </Button>
 
-                  <p className="text-[10px] text-gray-400 text-center pt-2">
+                  <a
+                    href={whatsappCartUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full inline-flex items-center justify-center py-3 px-4 rounded-md bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs uppercase tracking-wider font-semibold shadow transition"
+                  >
+                    <MessageCircle className="w-4 h-4 mr-2" />
+                    Order Bag via WhatsApp
+                  </a>
+
+                  <p className="text-[10px] text-gray-400 text-center pt-1">
                     Accepting Instant Paystack Online Payment & Direct Bank Transfers
                   </p>
                 </div>
