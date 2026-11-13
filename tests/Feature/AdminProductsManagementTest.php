@@ -131,3 +131,107 @@ test('admin can toggle product active status', function () {
     $product->refresh();
     expect($product->status)->toBe('active');
 });
+
+test('admin can view product edit page and update product with variant stock adjustment', function () {
+    $admin = User::factory()->create(['email' => 'admin@glowscollections.com']);
+
+    $category = Category::firstOrCreate(['slug' => 'womens-wear'], [
+        'name' => "Women's Fashion",
+        'is_active' => true,
+    ]);
+
+    $product = Product::create([
+        'name' => 'Original Silk Boubou',
+        'slug' => 'original-silk-boubou-' . Str::random(4),
+        'sku' => 'GC-TEST-ORIG-' . Str::random(4),
+        'division' => 'women',
+        'category_id' => $category->id,
+        'product_type' => 'boubou',
+        'description' => 'Original description',
+        'base_price' => 50000.00,
+        'primary_image' => 'https://example.com/original.jpg',
+        'images' => ['https://example.com/gallery1.jpg'],
+        'status' => 'active',
+    ]);
+
+    $variant = ProductVariant::create([
+        'product_id' => $product->id,
+        'sku' => $product->sku . '-M',
+        'size' => 'M',
+        'color' => 'Emerald Green',
+        'color_hex' => '#0A5C36',
+        'stock_quantity' => 10.00,
+        'is_active' => true,
+    ]);
+
+    // 1. Visit edit page
+    $response = $this->actingAs($admin)->get(route('admin.products.edit', $product->id));
+    $response->assertOk();
+    $response->assertInertia(fn ($page) => $page->component('Admin/Products/Edit')
+        ->where('product.id', $product->id)
+    );
+
+    // 2. Submit update with stock adjustment from 10 to 15, and adding a new variant
+    $newVarSku = $product->sku . '-L';
+    $updateResponse = $this->actingAs($admin)->post(route('admin.products.update', $product->id), [
+        'name' => 'Updated Royal Silk Boubou',
+        'sku' => $product->sku,
+        'division' => 'women',
+        'category_id' => $category->id,
+        'product_type' => 'boubou',
+        'description' => 'Updated luxury description with refined embroidery.',
+        'base_price' => 58000.00,
+        'sale_price' => 55000.00,
+        'status' => 'active',
+        'primary_image_url' => 'https://example.com/updated-primary.jpg',
+        'existing_gallery_urls' => ['https://example.com/gallery1.jpg'],
+        'variants' => [
+            [
+                'id' => $variant->id,
+                'sku' => $variant->sku,
+                'size' => 'M',
+                'color' => 'Emerald Green',
+                'color_hex' => '#0A5C36',
+                'stock_quantity' => 15.00, // Adjusted +5
+            ],
+            [
+                'sku' => $newVarSku,
+                'size' => 'L',
+                'color' => 'Emerald Green',
+                'color_hex' => '#0A5C36',
+                'stock_quantity' => 7.00, // New variant
+            ],
+        ],
+    ]);
+
+    $updateResponse->assertSessionHasNoErrors();
+    $updateResponse->assertRedirect(route('admin.products.index'));
+
+    $product->refresh();
+    expect($product->name)->toBe('Updated Royal Silk Boubou');
+    expect((float) $product->base_price)->toBe(58000.00);
+    expect($product->primary_image)->toBe('https://example.com/updated-primary.jpg');
+
+    $variant->refresh();
+    expect((float) $variant->stock_quantity)->toBe(15.00);
+
+    // Verify stock adjustment movement was logged
+    $adjMovement = StockMovement::where('product_variant_id', $variant->id)
+        ->where('type', 'adjustment')
+        ->first();
+    expect($adjMovement)->not->toBeNull();
+    expect((float) $adjMovement->quantity_change)->toBe(5.00);
+    expect((float) $adjMovement->previous_quantity)->toBe(10.00);
+    expect((float) $adjMovement->new_quantity)->toBe(15.00);
+
+    // Verify new variant was created
+    $newVariant = ProductVariant::where('sku', strtoupper($newVarSku))->first();
+    expect($newVariant)->not->toBeNull();
+    expect((float) $newVariant->stock_quantity)->toBe(7.00);
+
+    $initMovement = StockMovement::where('product_variant_id', $newVariant->id)
+        ->where('type', 'initial')
+        ->first();
+    expect($initMovement)->not->toBeNull();
+    expect((float) $initMovement->quantity_change)->toBe(7.00);
+});

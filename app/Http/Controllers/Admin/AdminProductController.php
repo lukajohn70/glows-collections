@@ -240,6 +240,17 @@ class AdminProductController extends Controller
             'primary_image_url' => 'nullable|string|max:1000',
             'gallery_files' => 'nullable|array',
             'gallery_files.*' => 'image|mimes:jpg,jpeg,png,webp|max:5120',
+            'existing_gallery_urls' => 'nullable|array',
+            'existing_gallery_urls.*' => 'string|max:1000',
+            'variants' => 'nullable|array',
+            'variants.*.id' => 'nullable|integer',
+            'variants.*.sku' => 'required|string|max:100',
+            'variants.*.size' => 'nullable|string|max:50',
+            'variants.*.color' => 'nullable|string|max:50',
+            'variants.*.color_hex' => 'nullable|string|max:20',
+            'variants.*.stock_quantity' => 'required|numeric|min:0',
+            'variants.*.length_meters' => 'nullable|numeric|min:0',
+            'variants.*.price_override' => 'nullable|numeric|min:0',
         ]);
 
         DB::transaction(function () use ($request, $product, $validated) {
@@ -251,7 +262,12 @@ class AdminProductController extends Controller
                 $primaryImagePath = $validated['primary_image_url'];
             }
 
-            $galleryImages = is_array($product->images) ? $product->images : [];
+            $galleryImages = [];
+            if ($request->has('existing_gallery_urls')) {
+                $galleryImages = array_values(array_filter($request->input('existing_gallery_urls', [])));
+            } else {
+                $galleryImages = is_array($product->images) ? $product->images : [];
+            }
             if ($request->hasFile('gallery_files')) {
                 foreach ($request->file('gallery_files') as $file) {
                     $path = $file->store('products', 'public');
@@ -278,6 +294,74 @@ class AdminProductController extends Controller
                 'fit' => $validated['fit'] ?? null,
                 'care_instructions' => $validated['care_instructions'] ?? null,
             ]);
+
+            // Update or add variants and log stock movements
+            if (!empty($validated['variants'])) {
+                foreach ($validated['variants'] as $vData) {
+                    if (!empty($vData['id'])) {
+                        $variant = ProductVariant::where('id', $vData['id'])
+                            ->where('product_id', $product->id)
+                            ->first();
+
+                        if ($variant) {
+                            $oldStock = (float) $variant->stock_quantity;
+                            $newStock = (float) $vData['stock_quantity'];
+                            $diff = $newStock - $oldStock;
+
+                            $variant->update([
+                                'sku' => strtoupper($vData['sku']),
+                                'size' => $vData['size'] ?? null,
+                                'color' => $vData['color'] ?? null,
+                                'color_hex' => $vData['color_hex'] ?? null,
+                                'stock_quantity' => $newStock,
+                                'length_meters' => $vData['length_meters'] ?? null,
+                                'price_override' => $vData['price_override'] ?? null,
+                            ]);
+
+                            if (abs($diff) > 0.001) {
+                                StockMovement::create([
+                                    'product_variant_id' => $variant->id,
+                                    'type' => 'adjustment',
+                                    'quantity_change' => $diff,
+                                    'previous_quantity' => $oldStock,
+                                    'new_quantity' => $newStock,
+                                    'reference_type' => 'manual_adjustment',
+                                    'reference_id' => "PROD-{$product->id}",
+                                    'notes' => 'Inventory adjusted via admin product edit',
+                                    'created_by' => $request->user()?->id,
+                                ]);
+                            }
+                        }
+                    } else {
+                        $variant = ProductVariant::create([
+                            'product_id' => $product->id,
+                            'sku' => strtoupper($vData['sku']),
+                            'size' => $vData['size'] ?? null,
+                            'color' => $vData['color'] ?? null,
+                            'color_hex' => $vData['color_hex'] ?? null,
+                            'stock_quantity' => $vData['stock_quantity'],
+                            'length_meters' => $vData['length_meters'] ?? null,
+                            'price_override' => $vData['price_override'] ?? null,
+                            'low_stock_threshold' => 2.00,
+                            'is_active' => true,
+                        ]);
+
+                        if ((float) $vData['stock_quantity'] > 0) {
+                            StockMovement::create([
+                                'product_variant_id' => $variant->id,
+                                'type' => 'initial',
+                                'quantity_change' => (float) $vData['stock_quantity'],
+                                'previous_quantity' => 0.00,
+                                'new_quantity' => (float) $vData['stock_quantity'],
+                                'reference_type' => 'creation',
+                                'reference_id' => $product->sku,
+                                'notes' => "Added variant SKU {$variant->sku}",
+                                'created_by' => $request->user()?->id,
+                            ]);
+                        }
+                    }
+                }
+            }
         });
 
         return redirect()->route('admin.products.index')

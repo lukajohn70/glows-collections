@@ -249,7 +249,15 @@ export default function Index({ products, categories, filters }: ProductsIndexPr
                             </Badge>
                           </button>
                         </td>
-                        <td className="py-3.5 px-4 text-right space-x-2">
+                        <td className="py-3.5 px-4 text-right space-x-3">
+                          <Link
+                            href={`/admin/products/${p.id}/edit`}
+                            className="text-brand-emerald-700 hover:text-brand-emerald-900 inline-flex items-center text-xs font-semibold"
+                            title="Edit Product & Inventory"
+                          >
+                            <Edit className="w-3.5 h-3.5 mr-0.5" />
+                            Edit
+                          </Link>
                           <a
                             href={`/shop/${p.slug}`}
                             target="_blank"
