@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useEffect, useState, useRef, ReactNode } from "react";
-import { usePage } from "@inertiajs/react";
 
 export type NotificationType = "cart" | "wishlist" | "success" | "error" | "info" | "order";
 
@@ -129,36 +128,6 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
-  // Intercept Inertia flash messages (flash.success or flash.error) and show toast
-  const page = usePage<any>();
-  const flash = page?.props?.flash;
-
-  useEffect(() => {
-    if (!flash) return;
-
-    if (flash.success && flash.success !== lastFlashRef.current) {
-      lastFlashRef.current = flash.success;
-      // Determine if cart related
-      const isCart = flash.success.toLowerCase().includes("bag") || flash.success.toLowerCase().includes("cart");
-      notify({
-        type: isCart ? "cart" : "success",
-        title: isCart ? "Shopping Bag Updated" : "Success",
-        message: flash.success,
-        actionLabel: isCart ? "View Bag" : undefined,
-        actionHref: isCart ? "/cart" : undefined,
-      });
-    }
-
-    if (flash.error && flash.error !== lastFlashRef.current) {
-      lastFlashRef.current = flash.error;
-      notify({
-        type: "error",
-        title: "Attention",
-        message: flash.error,
-      });
-    }
-  }, [flash]);
-
   return (
     <NotificationContext.Provider
       value={{
@@ -177,10 +146,18 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   );
 }
 
+const defaultNotificationValue: NotificationContextValue = {
+  notifications: [],
+  activeToasts: [],
+  unreadCount: 0,
+  notify: () => {},
+  dismissToast: () => {},
+  markAsRead: () => {},
+  markAllAsRead: () => {},
+  clearHistory: () => {},
+};
+
 export function useNotification() {
   const context = useContext(NotificationContext);
-  if (!context) {
-    throw new Error("useNotification must be used within a NotificationProvider");
-  }
-  return context;
+  return context || defaultNotificationValue;
 }

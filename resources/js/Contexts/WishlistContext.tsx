@@ -125,10 +125,16 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   );
 }
 
+const defaultWishlistValue: WishlistContextValue = {
+  wishlist: [],
+  wishlistCount: 0,
+  isInWishlist: () => false,
+  toggleWishlist: () => {},
+  removeFromWishlist: () => {},
+  clearWishlist: () => {},
+};
+
 export function useWishlist() {
   const context = useContext(WishlistContext);
-  if (!context) {
-    throw new Error("useWishlist must be used within a WishlistProvider");
-  }
-  return context;
+  return context || defaultWishlistValue;
 }
