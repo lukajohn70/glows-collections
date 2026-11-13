@@ -1,11 +1,11 @@
 @php
-    $iconPath    = public_path('images/icon-sm.png');
-    $iconBase64  = file_exists($iconPath) ? 'data:image/png;base64,' . base64_encode(file_get_contents($iconPath)) : '';
+    $logoPath   = public_path('images/full-logo-sm.png');
+    $logoBase64 = file_exists($logoPath) ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath)) : '';
 
-    $logoPath    = public_path('images/full-logo-sm.png');
-    $logoBase64  = file_exists($logoPath) ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath)) : '';
-
-    /* ---- SVG geometry (A4 portrait = 794pt wide) ---- */
+    /*
+     * SVG geometry — Dompdf at 96dpi: A4 = 794 × 1123px
+     * Header & footer bands are each 90px tall.
+     */
     $headerSvg = base64_encode('<?xml version="1.0" encoding="utf-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="794" height="90" viewBox="0 0 794 90">
   <polygon points="380,0 794,0 794,90 452,90" fill="#111827"/>
@@ -28,10 +28,7 @@
     <meta charset="UTF-8">
     <title>{{ $invoice->invoice_number }} - Glows Collections</title>
     <style>
-        @page {
-            margin: 0;
-            size: A4 portrait;
-        }
+        @page { margin: 0; size: A4 portrait; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: 'DejaVu Sans', sans-serif;
@@ -41,229 +38,150 @@
             background: #FFFFFF;
         }
 
-        /* Full-page wrapper using absolute footer trick via @page */
-        .page-wrap {
-            width: 100%;
-        }
-
-        /* ===== GEOMETRY BARS ===== */
+        /*
+         * Header: normal flow, sits at very top.
+         * Footer: position:fixed bottom:0 — Dompdf pins this to
+         *         the absolute bottom of every page (like a watermark).
+         * Content: padding-bottom:100px so text never slides under the footer.
+         */
         .header-geo {
             display: block;
             width: 100%;
-            height: 86pt;
+            height: 90px;
         }
         .footer-geo {
-            display: block;
+            position: fixed;
+            bottom: 0;
+            left: 0;
             width: 100%;
-            height: 86pt;
-            margin-top: 20pt;
+            height: 90px;
         }
-
-        /* ===== CONTENT AREA ===== */
         .content {
-            padding: 10pt 40pt 0 40pt;
+            padding: 12px 42px 100px 42px;
         }
 
-        /* ===== HEADER: Brand | Invoice Title ===== */
-        .hdr-tbl {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 14pt;
-        }
+        /* ── HEADER BLOCK ── */
+        .hdr-tbl { width: 100%; border-collapse: collapse; margin-bottom: 13px; }
         .hdr-tbl td { vertical-align: top; }
 
-        .brand-logo {
-            width: 50pt; height: 50pt;
-            object-fit: contain;
-            display: block;
-            margin-bottom: 4pt;
-        }
-        .company-name {
-            font-size: 12.5pt;
-            font-weight: bold;
-            color: #111827;
-            letter-spacing: 1pt;
-            text-transform: uppercase;
-        }
-        .company-tagline {
-            font-size: 7pt;
-            color: #C5A059;
-            letter-spacing: 1.2pt;
-            text-transform: uppercase;
-            margin-bottom: 10pt;
-        }
-        .label-em {
-            font-size: 8pt;
-            font-weight: bold;
-            color: #0A5C36;
-            text-transform: uppercase;
-            letter-spacing: 0.7pt;
-            margin-bottom: 2pt;
-        }
-        .client-name {
-            font-size: 11.5pt;
-            font-weight: bold;
-            color: #111827;
-            text-transform: uppercase;
-            margin-bottom: 1pt;
-        }
-        .client-sub {
-            font-size: 7.5pt; color: #6B7280; margin-bottom: 7pt;
-        }
-        .meta-mini { font-size: 8.5pt; color: #4B5563; border-collapse: collapse; }
-        .meta-mini td { padding: 1.5pt 0; }
-        .meta-mini td:first-child { width: 52pt; color: #9CA3AF; }
+        .brand-logo { width: 48px; height: 48px; object-fit: contain; display: block; margin-bottom: 3px; }
+        .co-name    { font-size: 12pt; font-weight: bold; color: #111827; letter-spacing: 0.8pt; text-transform: uppercase; }
+        .co-tag     { font-size: 7pt; color: #C5A059; letter-spacing: 1.2pt; text-transform: uppercase; margin-bottom: 10px; }
 
-        /* Right column */
-        .doc-title {
-            font-size: 30pt; font-weight: bold;
-            color: #111827; text-align: right;
-            text-transform: uppercase; letter-spacing: 2pt;
-            margin-bottom: 8pt;
-        }
-        .meta-tbl {
-            width: 210pt; margin-left: auto;
-            border-collapse: collapse; font-size: 9pt;
-            margin-bottom: 12pt;
-        }
-        .meta-tbl td { padding: 2pt 0; }
-        .ml { color: #6B7280; }
+        .lbl-em     { font-size: 8pt; font-weight: bold; color: #0A5C36; text-transform: uppercase; letter-spacing: 0.6pt; margin-bottom: 2px; }
+        .cli-name   { font-size: 11pt; font-weight: bold; color: #111827; text-transform: uppercase; margin-bottom: 1px; }
+        .cli-sub    { font-size: 7.5pt; color: #6B7280; margin-bottom: 6px; }
+
+        .m-mini     { font-size: 8.5pt; color: #4B5563; border-collapse: collapse; }
+        .m-mini td  { padding: 1px 0; }
+        .m-mini td:first-child { width: 50px; color: #9CA3AF; }
+
+        .doc-title  { font-size: 28pt; font-weight: bold; color: #111827; text-align: right; text-transform: uppercase; letter-spacing: 2pt; margin-bottom: 7px; }
+        .meta-tbl   { width: 240px; margin-left: auto; border-collapse: collapse; font-size: 8.5pt; margin-bottom: 10px; }
+        .meta-tbl td { padding: 2px 0; white-space: nowrap; }
+        .ml { color: #6B7280; width: 85px; }
         .mr { text-align: right; font-weight: 700; color: #111827; }
 
-        .pay-label {
-            font-size: 8pt; font-weight: bold;
-            color: #0A5C36; text-transform: uppercase;
-            letter-spacing: 0.7pt; text-align: right;
-            margin-bottom: 3pt;
-        }
-        .pay-tbl {
-            width: 210pt; margin-left: auto;
-            border-collapse: collapse; font-size: 8.5pt;
-        }
-        .pay-tbl td { padding: 1.5pt 0; }
-        .pl { color: #9CA3AF; }
+        .pay-lbl    { font-size: 8pt; font-weight: bold; color: #0A5C36; text-transform: uppercase; letter-spacing: 0.6pt; text-align: right; margin-bottom: 3px; }
+        .pay-tbl    { width: 240px; margin-left: auto; border-collapse: collapse; font-size: 8.5pt; }
+        .pay-tbl td { padding: 1px 0; white-space: nowrap; }
+        .pl { color: #9CA3AF; width: 85px; }
         .pr { text-align: right; font-weight: 700; color: #111827; }
 
-        /* ===== LINE ITEMS ===== */
-        .items-tbl {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 4pt; margin-bottom: 12pt;
-        }
+        /* ── LINE ITEMS ── */
+        .items-tbl { width: 100%; border-collapse: collapse; margin-top: 4px; margin-bottom: 10px; }
         .items-tbl thead tr { background-color: #111827; }
         .items-tbl thead th {
-            color: #FFF; font-size: 8.5pt;
-            font-weight: bold; text-transform: uppercase;
-            letter-spacing: 0.7pt; padding: 7pt 10pt;
-            text-align: left;
+            color: #FFF; font-size: 8.5pt; font-weight: bold;
+            text-transform: uppercase; letter-spacing: 0.6pt;
+            padding: 7px 10px; text-align: left;
         }
-        .items-tbl thead th:first-child { border-left: 3pt solid #C5A059; }
-        .items-tbl thead th:last-child  { border-right: 3pt solid #C5A059; text-align: right; }
+        .items-tbl thead th:first-child { border-left: 3px solid #C5A059; }
+        .items-tbl thead th:last-child  { border-right: 3px solid #C5A059; text-align: right; }
         .items-tbl thead th:nth-child(2),
         .items-tbl thead th:nth-child(3) { text-align: center; }
 
-        .items-tbl tbody tr { border-bottom: 1pt solid #C5A059; }
-        .items-tbl tbody tr:last-child { border-bottom: 2pt solid #111827; }
-        .items-tbl tbody td {
-            padding: 8pt 10pt; font-size: 9pt;
-            color: #374151; vertical-align: top;
-        }
+        .items-tbl tbody tr           { border-bottom: 1px solid #C5A059; }
+        .items-tbl tbody tr:last-child{ border-bottom: 2px solid #111827; }
+        .items-tbl tbody td           { padding: 8px 10px; font-size: 9pt; color: #374151; vertical-align: top; }
         .items-tbl tbody td:nth-child(2) { text-align: center; }
         .items-tbl tbody td:nth-child(3) { text-align: center; font-weight: 700; }
-        .items-tbl tbody td:last-child    { text-align: right; font-weight: 700; color: #111827; }
-        .idesc  { font-weight: 700; color: #111827; }
-        .isku   { font-size: 7.5pt; color: #9CA3AF; margin-top: 2pt; }
+        .items-tbl tbody td:last-child   { text-align: right; font-weight: 700; color: #111827; }
+        .idesc { font-weight: 700; color: #111827; }
+        .isku  { font-size: 7.5pt; color: #9CA3AF; margin-top: 2px; }
 
-        /* ===== BOTTOM SECTION ===== */
-        .bot-tbl { width: 100%; border-collapse: collapse; }
+        /* ── BOTTOM: terms + totals ── */
+        .bot-tbl    { width: 100%; border-collapse: collapse; }
         .bot-tbl td { vertical-align: top; }
 
-        .terms-title {
-            font-size: 8.5pt; font-weight: bold;
-            color: #111827; text-transform: uppercase;
-            letter-spacing: 0.6pt; margin-bottom: 4pt;
-        }
-        .terms-body {
-            font-size: 8pt; color: #4B5563;
-            line-height: 1.55; max-width: 215pt;
-            margin-bottom: 12pt;
-        }
-        .thanks { font-size: 8.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.6pt; color: #111827; margin-bottom: 8pt; }
-        .crow   { margin-bottom: 5pt; font-size: 8pt; color: #374151; }
-        .cbadge {
-            display: inline-block; width: 14pt; height: 14pt;
-            line-height: 14pt; border-radius: 50%;
-            background: #0A5C36; color: #C5A059;
-            text-align: center; font-size: 7.5pt;
-            font-weight: bold; margin-right: 5pt;
-            vertical-align: middle;
+        .terms-ttl  { font-size: 8.5pt; font-weight: bold; color: #111827; text-transform: uppercase; letter-spacing: 0.5pt; margin-bottom: 4px; }
+        .terms-body { font-size: 8pt; color: #4B5563; line-height: 1.55; max-width: 220px; margin-bottom: 10px; }
+        .thanks     { font-size: 8.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5pt; color: #111827; margin-bottom: 7px; }
+        .crow       { margin-bottom: 5px; font-size: 8pt; color: #374151; }
+        .cbadge     {
+            display: inline-block; width: 14px; height: 14px; line-height: 14px;
+            border-radius: 50%; background: #0A5C36; color: #C5A059;
+            text-align: center; font-size: 7.5pt; font-weight: bold;
+            margin-right: 5px; vertical-align: middle;
         }
 
-        /* Summary */
-        .sum-wrap { width: 210pt; margin-left: auto; }
-        .sum-tbl  { width: 100%; border-collapse: collapse; font-size: 9pt; margin-bottom: 5pt; }
-        .sum-tbl td { padding: 2pt 0; }
+        .sum-wrap   { width: 215px; margin-left: auto; }
+        .sum-tbl    { width: 100%; border-collapse: collapse; font-size: 9pt; margin-bottom: 5px; }
+        .sum-tbl td { padding: 2px 0; }
         .sl  { color: #4B5563; }
         .sr  { text-align: right; font-weight: 700; color: #111827; }
         .sr-r{ text-align: right; font-weight: 700; color: #DC2626; }
         .sr-g{ text-align: right; font-weight: 700; color: #059669; }
 
-        /* Total pill */
-        .total-pill {
-            background: #111827; border: 1.5pt solid #C5A059;
-            border-radius: 5pt; padding: 6pt 10pt;
-            margin-bottom: 12pt;
-        }
-        .tp-tbl { width: 100%; border-collapse: collapse; }
-        .tpl { font-size: 9.5pt; font-weight: bold; color: #FFF; text-transform: uppercase; letter-spacing: 0.8pt; }
-        .tpr { font-size: 12pt; font-weight: bold; color: #C5A059; text-align: right; }
+        .total-pill { background: #111827; border: 1.5px solid #C5A059; border-radius: 5px; padding: 6px 10px; margin-bottom: 8px; }
+        .tp-tbl     { width: 100%; border-collapse: collapse; }
+        .tpl { font-size: 9pt; font-weight: bold; color: #FFF; text-transform: uppercase; letter-spacing: 0.7pt; }
+        .tpr { font-size: 11.5pt; font-weight: bold; color: #C5A059; text-align: right; }
 
-        /* Signature */
-        .sig { width: 160pt; margin-left: auto; text-align: center; padding-top: 18pt; }
-        .sig-line { border-top: 1pt solid #111827; margin-bottom: 4pt; }
-        .sig-name { font-size: 9pt; font-weight: bold; color: #111827; text-transform: uppercase; letter-spacing: 0.6pt; }
-        .sig-role { font-size: 7.5pt; color: #6B7280; text-transform: uppercase; letter-spacing: 1pt; }
+        .sig      { width: 160px; margin-left: auto; text-align: center; padding-top: 14px; }
+        .sig-line { border-top: 1px solid #111827; margin-bottom: 4px; }
+        .sig-name { font-size: 9pt; font-weight: bold; color: #111827; text-transform: uppercase; letter-spacing: 0.5pt; }
+        .sig-role { font-size: 7.5pt; color: #6B7280; text-transform: uppercase; letter-spacing: 0.9pt; }
     </style>
 </head>
 <body>
-<div class="page-wrap">
 
-    <!-- HEADER GEOMETRY -->
+    <!-- HEADER GEOMETRY — normal flow, sits at top -->
     <img class="header-geo" src="data:image/svg+xml;base64,{{ $headerSvg }}" alt="">
 
-    <!-- MAIN CONTENT -->
+    <!-- FOOTER GEOMETRY — fixed to page bottom in Dompdf -->
+    <img class="footer-geo" src="data:image/svg+xml;base64,{{ $footerSvg }}" alt="">
+
+    <!-- CONTENT -->
     <div class="content">
 
-        <!-- HEADER ROW: Brand+Client Left | Title+Meta Right -->
         <table class="hdr-tbl">
             <tr>
-                <td style="width: 52%;">
+                <td style="width:52%;">
                     @if($logoBase64)
                         <img src="{{ $logoBase64 }}" class="brand-logo" alt="Glows Collections">
                     @endif
-                    <div class="company-name">Glows Collections</div>
-                    <div class="company-tagline">Timeless Elegance, Beautifully Crafted</div>
+                    <div class="co-name">Glows Collections</div>
+                    <div class="co-tag">Timeless Elegance, Beautifully Crafted</div>
 
-                    <div class="label-em">Invoice To:</div>
-                    <div class="client-name">{{ $invoice->customer_name }}</div>
-                    <div class="client-sub">Valued Client &bull; Kaduna</div>
+                    <div class="lbl-em">Invoice To:</div>
+                    <div class="cli-name">{{ $invoice->customer_name }}</div>
+                    <div class="cli-sub">Valued Client &bull; Kaduna</div>
 
-                    <table class="meta-mini">
-                        <tr><td>Phone:</td><td>{{ $invoice->customer_phone ?? '—' }}</td></tr>
-                        <tr><td>Email:</td><td>{{ $invoice->customer_email ?? '—' }}</td></tr>
+                    <table class="m-mini">
+                        <tr><td>Phone:</td>  <td>{{ $invoice->customer_phone ?? '—' }}</td></tr>
+                        <tr><td>Email:</td>  <td>{{ $invoice->customer_email ?? '—' }}</td></tr>
                         <tr><td>Address:</td><td>{{ $invoice->billing_address ?? ($invoice->order?->delivery_address ?? 'Kaduna, Nigeria') }}</td></tr>
                     </table>
                 </td>
-                <td style="width: 48%;">
+                <td style="width:48%;">
                     <div class="doc-title">INVOICE</div>
-
                     <table class="meta-tbl">
                         <tr><td class="ml">Invoice No:</td>  <td class="mr">#{{ $invoice->invoice_number }}</td></tr>
                         <tr><td class="ml">Invoice Date:</td><td class="mr">{{ $invoice->issue_date ? $invoice->issue_date->format('d M, Y') : now()->format('d M, Y') }}</td></tr>
                         <tr><td class="ml">Due Date:</td>    <td class="mr">{{ $invoice->due_date ? $invoice->due_date->format('d M, Y') : now()->addDays(3)->format('d M, Y') }}</td></tr>
                     </table>
-
-                    <div class="pay-label">Payment Method</div>
+                    <div class="pay-lbl">Payment Method</div>
                     <table class="pay-tbl">
                         <tr><td class="pl">Account No:</td>   <td class="pr">0123456789</td></tr>
                         <tr><td class="pl">Account Name:</td> <td class="pr">Glows Collections Ltd</td></tr>
@@ -273,7 +191,6 @@
             </tr>
         </table>
 
-        <!-- LINE ITEMS -->
         <table class="items-tbl">
             <thead>
                 <tr>
@@ -298,26 +215,22 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="4" style="text-align:center;color:#9CA3AF;padding:12pt;">No items listed.</td>
+                    <td colspan="4" style="text-align:center;color:#9CA3AF;padding:12px;">No items listed.</td>
                 </tr>
                 @endforelse
             </tbody>
         </table>
 
-        <!-- BOTTOM: Terms + Contact Left | Totals + Signature Right -->
         <table class="bot-tbl">
             <tr>
                 <td style="width:52%;">
-                    <div class="terms-title">Terms and Conditions</div>
+                    <div class="terms-ttl">Terms and Conditions</div>
                     <div class="terms-body">{{ $invoice->terms ?? 'Please send payment within 3 days of receiving this invoice. Confirmed orders are dispatched immediately upon payment verification to your delivery destination in Kaduna or nationwide.' }}</div>
-
                     <div class="thanks">Thank You For Your Business</div>
-
                     <div class="crow"><span class="cbadge">T</span><span>08078043667</span></div>
                     <div class="crow"><span class="cbadge">@</span><span>care@glowscollections.com</span></div>
                     <div class="crow"><span class="cbadge">W</span><span>Kaduna, Nigeria &bull; www.glowscollections.com</span></div>
                 </td>
-
                 <td style="width:48%;">
                     <div class="sum-wrap">
                         <table class="sum-tbl">
@@ -347,7 +260,7 @@
                         </div>
 
                         @if((float)$invoice->amount_paid > 0)
-                        <table class="sum-tbl" style="margin-bottom:10pt;">
+                        <table class="sum-tbl" style="margin-bottom:8px;">
                             <tr>
                                 <td class="sl" style="color:#059669;">Amount Paid :</td>
                                 <td class="sr-g">&#8358;{{ number_format((float)$invoice->amount_paid, 2) }}</td>
@@ -375,9 +288,12 @@
 
     </div><!-- /content -->
 
-    <!-- FOOTER GEOMETRY -->
-    <img class="footer-geo" src="data:image/svg+xml;base64,{{ $footerSvg }}" alt="">
+    <!--
+        SPACER BAND: a thin gold divider line just above the footer
+        to visually bridge the white space. Sits 95px from bottom (above footer-geo).
+        position:fixed lets Dompdf place it at an exact page position.
+    -->
+    <div style="position:fixed; bottom:90px; left:0; width:100%; height:1px; background:#C5A059; opacity:0.4;"></div>
 
-</div><!-- /page-wrap -->
 </body>
 </html>

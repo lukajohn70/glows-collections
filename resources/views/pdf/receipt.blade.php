@@ -1,8 +1,7 @@
 @php
-    $logoPath    = public_path('images/full-logo-sm.png');
-    $logoBase64  = file_exists($logoPath) ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath)) : '';
+    $logoPath   = public_path('images/full-logo-sm.png');
+    $logoBase64 = file_exists($logoPath) ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath)) : '';
 
-    /* ---- SVG geometry (A4 portrait = 794pt wide) ---- */
     $headerSvg = base64_encode('<?xml version="1.0" encoding="utf-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="794" height="90" viewBox="0 0 794 90">
   <polygon points="380,0 794,0 794,90 452,90" fill="#111827"/>
@@ -34,154 +33,146 @@
             line-height: 1.4;
             background: #FFFFFF;
         }
-        .page-wrap { width: 100%; }
 
-        /* ===== GEOMETRY BARS ===== */
-        .header-geo { display: block; width: 100%; height: 86pt; }
-        .footer-geo { display: block; width: 100%; height: 86pt; margin-top: 20pt; }
+        .header-geo {
+            display: block;
+            width: 100%;
+            height: 90px;
+        }
+        .footer-geo {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 90px;
+        }
+        /* Tight padding — receipt has more content, keep it on one page */
+        .content {
+            padding: 10px 42px 100px 42px;
+        }
 
-        /* ===== CONTENT ===== */
-        .content { padding: 10pt 40pt 0 40pt; }
-
-        /* ===== HEADER ===== */
-        .hdr-tbl { width: 100%; border-collapse: collapse; margin-bottom: 14pt; }
+        /* ── HEADER ── */
+        .hdr-tbl { width: 100%; border-collapse: collapse; margin-bottom: 11px; }
         .hdr-tbl td { vertical-align: top; }
 
-        .brand-logo { width: 50pt; height: 50pt; object-fit: contain; display: block; margin-bottom: 4pt; }
-        .company-name { font-size: 12.5pt; font-weight: bold; color: #111827; letter-spacing: 1pt; text-transform: uppercase; }
-        .company-tagline { font-size: 7pt; color: #C5A059; letter-spacing: 1.2pt; text-transform: uppercase; margin-bottom: 10pt; }
+        .brand-logo { width: 44px; height: 44px; object-fit: contain; display: block; margin-bottom: 3px; }
+        .co-name    { font-size: 11.5pt; font-weight: bold; color: #111827; letter-spacing: 0.8pt; text-transform: uppercase; }
+        .co-tag     { font-size: 6.5pt; color: #C5A059; letter-spacing: 1.2pt; text-transform: uppercase; margin-bottom: 8px; }
 
-        .label-em { font-size: 8pt; font-weight: bold; color: #0A5C36; text-transform: uppercase; letter-spacing: 0.7pt; margin-bottom: 2pt; }
-        .client-name { font-size: 11.5pt; font-weight: bold; color: #111827; text-transform: uppercase; margin-bottom: 1pt; }
-        .client-sub { font-size: 7.5pt; color: #6B7280; margin-bottom: 7pt; }
+        .lbl-em     { font-size: 7.5pt; font-weight: bold; color: #0A5C36; text-transform: uppercase; letter-spacing: 0.5pt; margin-bottom: 2px; }
+        .cli-name   { font-size: 10.5pt; font-weight: bold; color: #111827; text-transform: uppercase; margin-bottom: 1px; }
+        .cli-sub    { font-size: 7pt; color: #6B7280; margin-bottom: 5px; }
 
-        .meta-mini { font-size: 8.5pt; color: #4B5563; border-collapse: collapse; }
-        .meta-mini td { padding: 1.5pt 0; }
-        .meta-mini td:first-child { width: 52pt; color: #9CA3AF; }
+        .m-mini     { font-size: 8pt; color: #4B5563; border-collapse: collapse; }
+        .m-mini td  { padding: 1px 0; }
+        .m-mini td:first-child { width: 48px; color: #9CA3AF; }
 
-        /* Right col */
-        .doc-title { font-size: 26pt; font-weight: bold; color: #111827; text-align: right; text-transform: uppercase; letter-spacing: 2pt; margin-bottom: 4pt; }
-        .doc-subtitle { font-size: 9pt; color: #C5A059; text-align: right; text-transform: uppercase; letter-spacing: 1.5pt; margin-bottom: 8pt; }
-
-        .meta-tbl { width: 210pt; margin-left: auto; border-collapse: collapse; font-size: 8.5pt; margin-bottom: 10pt; }
-        .meta-tbl td { padding: 2pt 0; }
+        .doc-title  { font-size: 26pt; font-weight: bold; color: #111827; text-align: right; text-transform: uppercase; letter-spacing: 2pt; margin-bottom: 3px; }
+        .doc-sub    { font-size: 7.5pt; color: #C5A059; text-align: right; text-transform: uppercase; letter-spacing: 1.2pt; margin-bottom: 7px; }
+        .meta-tbl   { width: 215px; margin-left: auto; border-collapse: collapse; font-size: 8pt; margin-bottom: 8px; }
+        .meta-tbl td { padding: 1.5px 0; }
         .ml { color: #6B7280; }
         .mr { text-align: right; font-weight: 700; color: #111827; }
 
-        /* Status badge */
         .status-badge {
-            display: inline-block;
-            background: #0A5C36; color: #FFF;
-            font-size: 8pt; font-weight: bold;
-            text-transform: uppercase; letter-spacing: 0.8pt;
-            padding: 3pt 10pt; border-radius: 3pt;
-            border: 1.5pt solid #C5A059;
+            display: inline-block; background: #0A5C36; color: #FFF;
+            font-size: 7.5pt; font-weight: bold; text-transform: uppercase;
+            letter-spacing: 0.7pt; padding: 3px 9px; border-radius: 3px;
+            border: 1.5px solid #C5A059;
         }
 
-        /* ===== LINE ITEMS ===== */
-        .items-tbl { width: 100%; border-collapse: collapse; margin-top: 4pt; margin-bottom: 12pt; }
+        /* ── LINE ITEMS ── */
+        .items-tbl { width: 100%; border-collapse: collapse; margin-top: 4px; margin-bottom: 10px; }
         .items-tbl thead tr { background-color: #111827; }
         .items-tbl thead th {
-            color: #FFF; font-size: 8.5pt; font-weight: bold;
-            text-transform: uppercase; letter-spacing: 0.7pt;
-            padding: 7pt 10pt; text-align: left;
+            color: #FFF; font-size: 8pt; font-weight: bold;
+            text-transform: uppercase; letter-spacing: 0.5pt;
+            padding: 6px 10px; text-align: left;
         }
-        .items-tbl thead th:first-child { border-left: 3pt solid #C5A059; }
-        .items-tbl thead th:last-child  { border-right: 3pt solid #C5A059; text-align: right; }
+        .items-tbl thead th:first-child { border-left: 3px solid #C5A059; }
+        .items-tbl thead th:last-child  { border-right: 3px solid #C5A059; text-align: right; }
         .items-tbl thead th:nth-child(2) { text-align: center; }
         .items-tbl thead th:nth-child(3) { text-align: center; }
 
-        .items-tbl tbody tr { border-bottom: 1pt solid #C5A059; }
-        .items-tbl tbody tr:last-child { border-bottom: 2pt solid #111827; }
-        .items-tbl tbody td {
-            padding: 8pt 10pt; font-size: 9pt;
-            color: #374151; vertical-align: top;
-        }
+        .items-tbl tbody tr           { border-bottom: 1px solid #C5A059; }
+        .items-tbl tbody tr:last-child{ border-bottom: 2px solid #111827; }
+        .items-tbl tbody td           { padding: 6px 10px; font-size: 8.5pt; color: #374151; vertical-align: top; }
         .items-tbl tbody td:nth-child(2) { text-align: center; }
         .items-tbl tbody td:nth-child(3) { text-align: center; font-weight: 700; }
-        .items-tbl tbody td:last-child    { text-align: right; font-weight: 700; color: #111827; }
+        .items-tbl tbody td:last-child   { text-align: right; font-weight: 700; color: #111827; }
         .idesc { font-weight: 700; color: #111827; }
-        .isku  { font-size: 7.5pt; color: #9CA3AF; margin-top: 2pt; }
+        .isku  { font-size: 7pt; color: #9CA3AF; margin-top: 1px; }
 
-        /* ===== BOTTOM SECTION ===== */
-        .bot-tbl { width: 100%; border-collapse: collapse; }
+        /* ── BOTTOM ── */
+        .bot-tbl    { width: 100%; border-collapse: collapse; }
         .bot-tbl td { vertical-align: top; }
 
-        .terms-title { font-size: 8.5pt; font-weight: bold; color: #111827; text-transform: uppercase; letter-spacing: 0.6pt; margin-bottom: 4pt; }
-        .terms-body  { font-size: 7.5pt; color: #4B5563; line-height: 1.55; max-width: 215pt; margin-bottom: 12pt; }
-        .thanks { font-size: 8.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.6pt; color: #111827; margin-bottom: 8pt; }
-        .crow   { margin-bottom: 5pt; font-size: 8pt; color: #374151; }
-        .cbadge {
-            display: inline-block; width: 14pt; height: 14pt;
-            line-height: 14pt; border-radius: 50%;
-            background: #0A5C36; color: #C5A059;
-            text-align: center; font-size: 7.5pt;
-            font-weight: bold; margin-right: 5pt; vertical-align: middle;
+        .terms-ttl  { font-size: 8pt; font-weight: bold; color: #111827; text-transform: uppercase; letter-spacing: 0.5pt; margin-bottom: 3px; }
+        .terms-body { font-size: 7.5pt; color: #4B5563; line-height: 1.5; max-width: 220px; margin-bottom: 9px; }
+        .thanks     { font-size: 8pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5pt; color: #111827; margin-bottom: 6px; }
+        .crow       { margin-bottom: 4px; font-size: 7.5pt; color: #374151; }
+        .cbadge     {
+            display: inline-block; width: 13px; height: 13px; line-height: 13px;
+            border-radius: 50%; background: #0A5C36; color: #C5A059;
+            text-align: center; font-size: 7pt; font-weight: bold;
+            margin-right: 4px; vertical-align: middle;
         }
 
-        /* Summary */
-        .sum-wrap { width: 210pt; margin-left: auto; }
-        .sum-tbl  { width: 100%; border-collapse: collapse; font-size: 9pt; margin-bottom: 5pt; }
-        .sum-tbl td { padding: 2pt 0; }
+        .sum-wrap   { width: 215px; margin-left: auto; }
+        .sum-tbl    { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin-bottom: 4px; }
+        .sum-tbl td { padding: 1.5px 0; }
         .sl  { color: #4B5563; }
         .sr  { text-align: right; font-weight: 700; color: #111827; }
         .sr-g{ text-align: right; font-weight: 700; color: #059669; }
 
-        /* Total pill */
-        .total-pill { background: #0A5C36; border: 1.5pt solid #C5A059; border-radius: 5pt; padding: 6pt 10pt; margin-bottom: 8pt; }
-        .tp-tbl { width: 100%; border-collapse: collapse; }
-        .tpl { font-size: 9.5pt; font-weight: bold; color: #FFF; text-transform: uppercase; letter-spacing: 0.8pt; }
-        .tpr { font-size: 12pt; font-weight: bold; color: #C5A059; text-align: right; }
+        /* Emerald total pill */
+        .total-pill { background: #0A5C36; border: 1.5px solid #C5A059; border-radius: 4px; padding: 5px 9px; margin-bottom: 5px; }
+        /* Dark received pill */
+        .rcv-pill   { background: #111827; border: 1.5px solid #C5A059; border-radius: 4px; padding: 5px 9px; margin-bottom: 9px; }
+        .tp-tbl     { width: 100%; border-collapse: collapse; }
+        .tpl        { font-size: 8.5pt; font-weight: bold; color: #FFF; text-transform: uppercase; letter-spacing: 0.6pt; }
+        .tpr        { font-size: 10.5pt; font-weight: bold; color: #C5A059; text-align: right; }
 
-        /* Received pill */
-        .rcv-pill { background: #111827; border: 1.5pt solid #C5A059; border-radius: 5pt; padding: 6pt 10pt; margin-bottom: 12pt; }
-
-        /* Signature */
-        .sig { width: 160pt; margin-left: auto; text-align: center; padding-top: 14pt; }
-        .sig-line { border-top: 1pt solid #111827; margin-bottom: 4pt; }
-        .sig-name { font-size: 9pt; font-weight: bold; color: #111827; text-transform: uppercase; letter-spacing: 0.6pt; }
-        .sig-role { font-size: 7.5pt; color: #6B7280; text-transform: uppercase; letter-spacing: 1pt; }
-
-        /* Computer-generated notice */
-        .cg-notice {
-            font-size: 7pt; color: #9CA3AF;
-            text-align: center; margin-top: 6pt;
-            font-style: italic;
-        }
+        .sig        { width: 155px; margin-left: auto; text-align: center; padding-top: 11px; }
+        .sig-line   { border-top: 1px solid #111827; margin-bottom: 3px; }
+        .sig-name   { font-size: 8.5pt; font-weight: bold; color: #111827; text-transform: uppercase; letter-spacing: 0.5pt; }
+        .sig-role   { font-size: 7pt; color: #6B7280; text-transform: uppercase; letter-spacing: 0.9pt; }
+        .cg-notice  { font-size: 6.5pt; color: #9CA3AF; text-align: center; margin-top: 5px; font-style: italic; }
     </style>
 </head>
 <body>
-<div class="page-wrap">
 
     <!-- HEADER GEOMETRY -->
     <img class="header-geo" src="data:image/svg+xml;base64,{{ $headerSvg }}" alt="">
 
-    <!-- MAIN CONTENT -->
+    <!-- FOOTER GEOMETRY — fixed to page bottom -->
+    <img class="footer-geo" src="data:image/svg+xml;base64,{{ $footerSvg }}" alt="">
+
+    <!-- CONTENT -->
     <div class="content">
 
-        <!-- HEADER ROW -->
         <table class="hdr-tbl">
             <tr>
-                <td style="width: 52%;">
+                <td style="width:52%;">
                     @if($logoBase64)
                         <img src="{{ $logoBase64 }}" class="brand-logo" alt="Glows Collections">
                     @endif
-                    <div class="company-name">Glows Collections</div>
-                    <div class="company-tagline">Timeless Elegance, Beautifully Crafted</div>
+                    <div class="co-name">Glows Collections</div>
+                    <div class="co-tag">Timeless Elegance, Beautifully Crafted</div>
 
-                    <div class="label-em">Receipt To:</div>
-                    <div class="client-name">{{ $receipt->invoice->customer_name }}</div>
-                    <div class="client-sub">Valued Client &bull; Kaduna</div>
+                    <div class="lbl-em">Receipt To:</div>
+                    <div class="cli-name">{{ $receipt->invoice->customer_name }}</div>
+                    <div class="cli-sub">Valued Client &bull; Kaduna</div>
 
-                    <table class="meta-mini">
+                    <table class="m-mini">
                         <tr><td>Phone:</td>  <td>{{ $receipt->invoice->customer_phone ?? '—' }}</td></tr>
                         <tr><td>Email:</td>  <td>{{ $receipt->invoice->customer_email ?? '—' }}</td></tr>
                         <tr><td>Address:</td><td>{{ $receipt->invoice->billing_address ?? ($receipt->order?->delivery_address ?? 'Kaduna, Nigeria') }}</td></tr>
                     </table>
                 </td>
-                <td style="width: 48%;">
+                <td style="width:48%;">
                     <div class="doc-title">RECEIPT</div>
-                    <div class="doc-subtitle">Official Payment Confirmation</div>
+                    <div class="doc-sub">Official Payment Confirmation</div>
 
                     <table class="meta-tbl">
                         <tr><td class="ml">Receipt No:</td>  <td class="mr">#{{ $receipt->receipt_number }}</td></tr>
@@ -192,20 +183,19 @@
                         @endif
                     </table>
 
-                    <div style="text-align: right;">
+                    <div style="text-align:right;">
                         <span class="status-badge">Payment Confirmed</span>
                     </div>
                 </td>
             </tr>
         </table>
 
-        <!-- LINE ITEMS -->
         <table class="items-tbl">
             <thead>
                 <tr>
-                    <th style="width:52%;">Description</th>
-                    <th style="width:16%; text-align:center;">Payment Method</th>
-                    <th style="width:10%; text-align:center;">Ref #</th>
+                    <th style="width:48%;">Description</th>
+                    <th style="width:20%; text-align:center;">Payment Method</th>
+                    <th style="width:10%; text-align:center;">Ref</th>
                     <th style="width:22%; text-align:right;">Amount</th>
                 </tr>
             </thead>
@@ -215,13 +205,10 @@
                         <div class="idesc">Settlement for Invoice #{{ $receipt->invoice->invoice_number }}</div>
                         <div class="isku">Transaction: {{ $receipt->payment->transaction_reference ?? 'DIRECT-VERIFIED' }}</div>
                     </td>
-                    <td style="text-align:center;">
-                        {{ str_replace('_', ' ', $receipt->payment->payment_method ?? 'Bank Transfer') }}
-                    </td>
+                    <td style="text-align:center;">{{ ucwords(str_replace('_', ' ', $receipt->payment->payment_method ?? 'Bank Transfer')) }}</td>
                     <td style="text-align:center; font-weight:700;">#{{ $receipt->id }}</td>
                     <td>&#8358;{{ number_format((float)$receipt->invoice->total_amount, 2) }}</td>
                 </tr>
-                @if($receipt->invoice->items->count())
                 @foreach($receipt->invoice->items as $item)
                 <tr>
                     <td>
@@ -230,33 +217,27 @@
                             <div class="isku">SKU: {{ $item->sku_snapshot }}</div>
                         @endif
                     </td>
-                    <td style="text-align:center;">—</td>
+                    <td style="text-align:center; color:#9CA3AF;">—</td>
                     <td style="text-align:center; font-weight:700;">
                         {{ fmod((float)$item->quantity, 1) === 0.0 ? (int)$item->quantity : number_format((float)$item->quantity, 2) }} unit(s)
                     </td>
                     <td>&#8358;{{ number_format((float)$item->line_total, 2) }}</td>
                 </tr>
                 @endforeach
-                @endif
             </tbody>
         </table>
 
-        <!-- BOTTOM: Note + Contact Left | Totals + Signature Right -->
         <table class="bot-tbl">
             <tr>
                 <td style="width:52%;">
-                    <div class="terms-title">Official Receipt Notice</div>
-                    <div class="terms-body">
-                        This is an official computer-generated receipt confirming that cleared funds have been verified into the Glows Collections treasury account. Please retain this document for order delivery and warranty records.
-                    </div>
+                    <div class="terms-ttl">Official Receipt Notice</div>
+                    <div class="terms-body">This is an official computer-generated receipt confirming that cleared funds have been verified into the Glows Collections treasury account. Please retain this document for order delivery and warranty records.</div>
 
                     <div class="thanks">Thank You For Your Business</div>
-
                     <div class="crow"><span class="cbadge">T</span><span>08078043667</span></div>
                     <div class="crow"><span class="cbadge">@</span><span>care@glowscollections.com</span></div>
                     <div class="crow"><span class="cbadge">W</span><span>Kaduna, Nigeria &bull; www.glowscollections.com</span></div>
                 </td>
-
                 <td style="width:48%;">
                     <div class="sum-wrap">
                         <table class="sum-tbl">
@@ -284,7 +265,7 @@
                             </table>
                         </div>
 
-                        <table class="sum-tbl" style="margin-bottom:12pt;">
+                        <table class="sum-tbl" style="margin-bottom:10px;">
                             <tr>
                                 <td class="sl" style="font-weight:700;">Balance :</td>
                                 <td class="sr-g">&#8358;0.00</td>
@@ -296,10 +277,7 @@
                             <div class="sig-name">Glows Collections</div>
                             <div class="sig-role">Company CEO</div>
                         </div>
-
-                        <div class="cg-notice">
-                            Computer-generated receipt. No signature required.
-                        </div>
+                        <div class="cg-notice">Computer-generated receipt. No signature required.</div>
                     </div>
                 </td>
             </tr>
@@ -307,9 +285,7 @@
 
     </div><!-- /content -->
 
-    <!-- FOOTER GEOMETRY -->
-    <img class="footer-geo" src="data:image/svg+xml;base64,{{ $footerSvg }}" alt="">
+    <div style="position:fixed; bottom:90px; left:0; width:100%; height:1px; background:#C5A059; opacity:0.4;"></div>
 
-</div><!-- /page-wrap -->
 </body>
 </html>
