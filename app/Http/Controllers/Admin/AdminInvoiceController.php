@@ -4,12 +4,15 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\Invoices\GenerateInvoiceSequenceAction;
 use App\Http\Controllers\Controller;
+use App\Mail\InvoiceGeneratedMailable;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -132,7 +135,36 @@ class AdminInvoiceController extends Controller
             return $invoice;
         });
 
+        // Dispatch Invoice Email with A4 PDF attachment
+        if (!empty($invoice->customer_email)) {
+            try {
+                Mail::to($invoice->customer_email)->send(new InvoiceGeneratedMailable($invoice));
+            } catch (\Throwable $e) {
+                Log::warning("Invoice email could not be sent: {$e->getMessage()}");
+            }
+        }
+
         return redirect()->route('invoices.show', $invoice->uuid)
-            ->with('success', "Invoice {$invoice->invoice_number} created successfully. You can now share the secure link with the customer on WhatsApp!");
+            ->with('success', "Invoice {$invoice->invoice_number} created and emailed successfully. You can also share the link on WhatsApp!");
+    }
+
+    /**
+     * Resend the luxury A4 PDF invoice to the customer email.
+     */
+    public function resendEmail(Request $request, int $id): RedirectResponse
+    {
+        $invoice = Invoice::with(['items', 'order'])->findOrFail($id);
+
+        if (empty($invoice->customer_email)) {
+            return back()->with('error', 'This invoice does not have a customer email address.');
+        }
+
+        try {
+            Mail::to($invoice->customer_email)->send(new InvoiceGeneratedMailable($invoice));
+            return back()->with('success', "Invoice {$invoice->invoice_number} has been emailed to {$invoice->customer_email} with PDF attached.");
+        } catch (\Throwable $e) {
+            Log::error("Failed to resend invoice email: {$e->getMessage()}");
+            return back()->with('error', "Could not send email: {$e->getMessage()}");
+        }
     }
 }

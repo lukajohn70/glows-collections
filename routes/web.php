@@ -48,6 +48,7 @@ Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.s
 // Invoices & Receipts (Secure guest & user access)
 Route::get('/invoices/{uuid}', [InvoiceController::class, 'show'])->name('invoices.show');
 Route::get('/invoices/{uuid}/pdf', [InvoiceController::class, 'downloadPdf'])->name('invoices.pdf');
+Route::post('/invoices/{uuid}/email', [InvoiceController::class, 'emailPdf'])->name('invoices.email');
 Route::get('/receipts/{receiptNumber}/pdf', [InvoiceController::class, 'downloadReceiptPdf'])->name('receipts.pdf');
 Route::post('/invoices/{uuid}/bank-transfer', [BankTransferSubmissionController::class, 'store'])->name('invoices.bank_transfer');
 
@@ -109,6 +110,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/invoices', [\App\Http\Controllers\Admin\AdminInvoiceController::class, 'index'])->name('invoices.index');
     Route::get('/invoices/create', [\App\Http\Controllers\Admin\AdminInvoiceController::class, 'create'])->name('invoices.create');
     Route::post('/invoices', [\App\Http\Controllers\Admin\AdminInvoiceController::class, 'store'])->name('invoices.store');
+    Route::post('/invoices/{id}/resend-email', [\App\Http\Controllers\Admin\AdminInvoiceController::class, 'resendEmail'])->name('invoices.resend-email');
     
     // Bank Transfer Verification
     Route::get('/bank-transfers', [\App\Http\Controllers\Admin\BankTransferVerificationController::class, 'index'])->name('bank_transfers.index');

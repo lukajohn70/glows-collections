@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Head, Link, useForm, usePage } from "@inertiajs/react";
+import { Head, Link, router, useForm, usePage } from "@inertiajs/react";
 import { PageProps } from "@/types";
 import StorefrontLayout from "@/Layouts/StorefrontLayout";
 import { Button } from "@/Components/ui/button";
@@ -9,6 +9,7 @@ import { formatNaira } from "@/lib/utils";
 import GlowsLogo from "@/Components/Brand/GlowsLogo";
 import {
   Download,
+  Mail,
   CreditCard,
   Building,
   CheckCircle,
@@ -113,6 +114,20 @@ export default function InvoiceView({ invoice, bankDetails }: InvoiceViewProps) 
     proof_file: null,
   });
 
+  const [isEmailing, setIsEmailing] = useState(false);
+
+  const handleEmailPdf = () => {
+    setIsEmailing(true);
+    router.post(
+      `/invoices/${invoice.uuid}/email`,
+      {},
+      {
+        preserveScroll: true,
+        onFinish: () => setIsEmailing(false),
+      }
+    );
+  };
+
   const handleBankTransferSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     post(`/invoices/${invoice.uuid}/bank-transfer`, {
@@ -165,7 +180,18 @@ export default function InvoiceView({ invoice, bankDetails }: InvoiceViewProps) 
             </div>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              disabled={isEmailing}
+              onClick={handleEmailPdf}
+              className="inline-flex items-center justify-center h-10 px-4 rounded-md border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 transition shadow-sm"
+              title="Send A4 PDF invoice to customer email address"
+            >
+              <Mail className="w-4 h-4 mr-1.5 text-brand-emerald-700" />
+              {isEmailing ? "Sending..." : "Email PDF to Me"}
+            </button>
+
             <a
               href={`/invoices/${invoice.uuid}/pdf`}
               target="_blank"

@@ -4,7 +4,7 @@ import AdminLayout from "@/Layouts/AdminLayout";
 import { Button } from "@/Components/ui/button";
 import { Badge } from "@/Components/ui/badge";
 import { formatNaira } from "@/lib/utils";
-import { PlusCircle, Search, Download, ExternalLink } from "lucide-react";
+import { PlusCircle, Search, Download, ExternalLink, Mail } from "lucide-react";
 
 interface Invoice {
   id: number;
@@ -154,10 +154,24 @@ export default function InvoicesIndex({ invoices, filters }: InvoicesIndexProps)
                         href={`/invoices/${inv.uuid}/pdf`}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-gray-400 hover:text-gray-700"
+                        className="text-gray-400 hover:text-gray-700 font-medium"
                       >
                         PDF
                       </a>
+                      {inv.customer_email && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (confirm(`Resend official PDF invoice to ${inv.customer_email}?`)) {
+                              router.post(`/admin/invoices/${inv.id}/resend-email`, {}, { preserveScroll: true });
+                            }
+                          }}
+                          className="text-gray-400 hover:text-brand-emerald-700 transition inline-flex items-center"
+                          title={`Resend invoice PDF to ${inv.customer_email}`}
+                        >
+                          <Mail className="w-3.5 h-3.5 inline ml-1" />
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

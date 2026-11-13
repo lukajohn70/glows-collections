@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Storefront;
 
 use App\Actions\Invoices\GenerateInvoiceSequenceAction;
 use App\Http\Controllers\Controller;
+use App\Mail\OrderPlacedMailable;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Order;
@@ -15,6 +16,8 @@ use App\Services\CartService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -208,6 +211,15 @@ class CheckoutController extends Controller
 
         // Clear cart after successful transaction
         $this->cartService->clear();
+
+        // 8. Dispatch Order Confirmation & A4 PDF Invoice Email
+        try {
+            Mail::to($validated['customer_email'])->send(
+                new OrderPlacedMailable($result['order'], $result['invoice'])
+            );
+        } catch (\Throwable $e) {
+            Log::warning("Order confirmation email could not be sent: {$e->getMessage()}");
+        }
 
         // Redirect according to payment choice
         if ($validated['payment_method'] === 'bank_transfer') {

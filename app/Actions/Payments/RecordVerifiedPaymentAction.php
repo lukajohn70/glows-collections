@@ -2,10 +2,13 @@
 
 namespace App\Actions\Payments;
 
+use App\Mail\PaymentReceiptMailable;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\PaymentReceipt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class RecordVerifiedPaymentAction
 {
@@ -21,7 +24,9 @@ class RecordVerifiedPaymentAction
         ?int $verifiedBy = null,
         ?string $notes = null
     ): Payment {
-        return DB::transaction(function () use ($invoice, $amount, $paymentMethod, $transactionReference, $verifiedBy, $notes) {
+        $receipt = null;
+
+        $payment = DB::transaction(function () use ($invoice, $amount, $paymentMethod, $transactionReference, $verifiedBy, $notes, &$receipt) {
             // 1. Prevent duplicate payments on the same transaction reference
             $existingPayment = Payment::where('transaction_reference', $transactionReference)->first();
             if ($existingPayment) {
@@ -51,7 +56,7 @@ class RecordVerifiedPaymentAction
             $receiptCount = PaymentReceipt::whereYear('issued_at', $year)->count() + 1;
             $receiptNumber = sprintf('GC-REC-%04d-%06d', $year, $receiptCount);
 
-            PaymentReceipt::create([
+            $receipt = PaymentReceipt::create([
                 'receipt_number' => $receiptNumber,
                 'payment_id' => $payment->id,
                 'invoice_id' => $invoice->id,
@@ -72,5 +77,19 @@ class RecordVerifiedPaymentAction
 
             return $payment;
         });
+
+        // 6. Automatically dispatch Official Payment Receipt Email with A4 PDF attachment
+        if ($receipt) {
+            $customerEmail = $invoice->customer_email ?? $invoice->order?->customer_email;
+            if ($customerEmail) {
+                try {
+                    Mail::to($customerEmail)->send(new PaymentReceiptMailable($receipt));
+                } catch (\Throwable $e) {
+                    Log::warning("Payment receipt email could not be sent: {$e->getMessage()}");
+                }
+            }
+        }
+
+        return $payment;
     }
 }
