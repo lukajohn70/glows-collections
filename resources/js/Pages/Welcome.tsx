@@ -5,6 +5,7 @@ import { Button } from "@/Components/ui/button";
 import { Badge } from "@/Components/ui/badge";
 import { Card, CardContent } from "@/Components/ui/card";
 import { formatNaira } from "@/lib/utils";
+import { useWishlist } from "@/Contexts/WishlistContext";
 import {
   ArrowRight,
   Sparkles,
@@ -87,6 +88,7 @@ const mockFeaturedProducts: ProductCardProps[] = [
 ];
 
 export default function Welcome() {
+  const { isInWishlist, toggleWishlist } = useWishlist();
   return (
     <StorefrontLayout>
       <Head title="Glows Collections — Timeless Elegance, Beautifully Crafted" />
@@ -355,10 +357,31 @@ export default function Welcome() {
                     </Badge>
                   )}
                   <button
-                    className="absolute top-3 right-3 p-2 rounded-full bg-white/90 text-gray-500 hover:text-brand-emerald-600 transition shadow"
-                    aria-label="Add to Wishlist"
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      toggleWishlist({
+                        id: product.id,
+                        name: product.name,
+                        slug: String(product.id),
+                        division: product.division,
+                        base_price: product.price,
+                        primary_image: product.image,
+                        category: { name: product.category },
+                      });
+                    }}
+                    className="absolute top-3 right-3 p-2 rounded-full bg-white/90 backdrop-blur-sm text-gray-500 hover:text-rose-500 transition shadow hover:scale-110 active:scale-95 z-10"
+                    aria-label={isInWishlist(product.id) ? "Remove from Wishlist" : "Add to Wishlist"}
+                    title={isInWishlist(product.id) ? "Saved in Wishlist" : "Save to Wishlist"}
                   >
-                    <Heart className="w-4 h-4" />
+                    <Heart
+                      className={`w-4 h-4 transition-colors ${
+                        isInWishlist(product.id)
+                          ? "fill-rose-500 text-rose-500"
+                          : "text-gray-400"
+                      }`}
+                    />
                   </button>
 
                   {/* Quick Action Overlay */}

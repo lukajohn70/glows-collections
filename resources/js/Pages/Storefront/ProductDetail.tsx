@@ -5,6 +5,8 @@ import StorefrontLayout from "@/Layouts/StorefrontLayout";
 import { Button } from "@/Components/ui/button";
 import { Badge } from "@/Components/ui/badge";
 import { formatNaira } from "@/lib/utils";
+import { useWishlist } from "@/Contexts/WishlistContext";
+import { useNotification } from "@/Contexts/NotificationContext";
 import {
   ShoppingBag,
   Heart,
@@ -54,6 +56,9 @@ interface ProductDetailProps {
 
 export default function ProductDetail({ product, relatedProducts }: ProductDetailProps) {
   const { flash } = usePage<PageProps>().props;
+  const { isInWishlist, toggleWishlist } = useWishlist();
+  const { notify } = useNotification();
+  const isSaved = isInWishlist(product.id);
   const isFabric = product.division === "fabrics";
 
   const variants = product.active_variants || [];
@@ -90,6 +95,17 @@ export default function ProductDetail({ product, relatedProducts }: ProductDetai
       },
       {
         preserveScroll: true,
+        onSuccess: () => {
+          notify({
+            type: "cart",
+            title: "Added to Shopping Bag",
+            message: `${quantity}${isFabric ? "m of " : "x "}${product.name} (${selectedVariant?.size || "Standard"}) has been added.`,
+            image: product.primary_image,
+            actionLabel: "View Bag & Checkout",
+            actionHref: "/cart",
+            duration: 5000,
+          });
+        },
         onFinish: () => setAddingToCart(false),
       }
     );
@@ -295,6 +311,34 @@ export default function ProductDetail({ product, relatedProducts }: ProductDetai
                   <span>Order on WhatsApp</span>
                 </a>
               </div>
+
+              {/* Save to Wishlist Interactive Button */}
+              <button
+                type="button"
+                onClick={() =>
+                  toggleWishlist({
+                    id: product.id,
+                    name: product.name,
+                    slug: product.slug,
+                    division: product.division,
+                    base_price: currentPrice,
+                    primary_image: product.primary_image,
+                    category: product.category,
+                  })
+                }
+                className={`w-full flex items-center justify-center space-x-2 py-2.5 px-4 rounded-lg border text-xs font-semibold uppercase tracking-wider transition shadow-sm ${
+                  isSaved
+                    ? "bg-rose-50 border-rose-300 text-rose-700 hover:bg-rose-100"
+                    : "bg-white border-gray-200 text-brand-charcoal hover:bg-gray-50 hover:border-gray-300"
+                }`}
+              >
+                <Heart
+                  className={`w-4 h-4 transition-transform active:scale-125 ${
+                    isSaved ? "fill-rose-500 text-rose-500" : "text-gray-400"
+                  }`}
+                />
+                <span>{isSaved ? "Saved in Your Wishlist" : "Save to Wishlist"}</span>
+              </button>
             </form>
 
             {/* Reassurance Guarantee Badges */}

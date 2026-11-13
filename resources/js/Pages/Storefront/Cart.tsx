@@ -3,7 +3,8 @@ import { Head, Link, router } from "@inertiajs/react";
 import StorefrontLayout from "@/Layouts/StorefrontLayout";
 import { Button } from "@/Components/ui/button";
 import { formatNaira } from "@/lib/utils";
-import { Trash2, ShoppingBag, ArrowRight, ShieldCheck, Truck, ArrowLeft } from "lucide-react";
+import { useWishlist } from "@/Contexts/WishlistContext";
+import { Trash2, ShoppingBag, ArrowRight, ShieldCheck, Truck, ArrowLeft, Heart } from "lucide-react";
 
 interface CartItem {
   key: string;
@@ -32,6 +33,7 @@ interface CartProps {
 }
 
 export default function Cart({ cart }: CartProps) {
+  const { toggleWishlist } = useWishlist();
   const handleUpdateQuantity = (variantId: number, qty: number) => {
     if (qty <= 0) {
       handleRemoveItem(variantId);
@@ -131,13 +133,35 @@ export default function Cart({ cart }: CartProps) {
                         </div>
                       </div>
 
-                      <button
-                        onClick={() => handleRemoveItem(item.variant_id)}
-                        className="text-gray-400 hover:text-rose-600 transition p-1"
-                        aria-label="Remove item"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      <div className="flex items-center space-x-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            toggleWishlist({
+                              id: item.product_id,
+                              name: item.name,
+                              slug: item.slug,
+                              division: item.division,
+                              base_price: item.unit_price,
+                              primary_image: item.image,
+                            });
+                            handleRemoveItem(item.variant_id);
+                          }}
+                          className="text-gray-400 hover:text-rose-500 transition p-1"
+                          title="Move to Wishlist"
+                          aria-label="Move to Wishlist"
+                        >
+                          <Heart className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleRemoveItem(item.variant_id)}
+                          className="text-gray-400 hover:text-rose-600 transition p-1"
+                          aria-label="Remove item"
+                          title="Remove item"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ))}

@@ -5,6 +5,7 @@ import { Button } from "@/Components/ui/button";
 import { Badge } from "@/Components/ui/badge";
 import { Card, CardContent } from "@/Components/ui/card";
 import { formatNaira } from "@/lib/utils";
+import { useWishlist } from "@/Contexts/WishlistContext";
 import { Filter, ShoppingBag, Heart, Search, X } from "lucide-react";
 
 interface Category {
@@ -62,6 +63,7 @@ interface ShopProps {
 }
 
 export default function Shop({ products, categories, filters }: ShopProps) {
+  const { isInWishlist, toggleWishlist } = useWishlist();
   const [selectedDivision, setSelectedDivision] = useState(filters.division || "");
   const [selectedCategory, setSelectedCategory] = useState(filters.category || "");
   const [searchQuery, setSearchQuery] = useState(filters.search || "");
@@ -303,6 +305,35 @@ export default function Shop({ products, categories, filters }: ShopProps) {
                             Per Metre
                           </Badge>
                         )}
+
+                        {/* Floating Wishlist Button */}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            toggleWishlist({
+                              id: product.id,
+                              name: product.name,
+                              slug: product.slug,
+                              division: product.division,
+                              base_price: product.base_price,
+                              primary_image: product.primary_image,
+                              category: product.category,
+                            });
+                          }}
+                          className="absolute top-3 right-3 p-2 rounded-full bg-white/90 backdrop-blur-sm text-gray-500 hover:text-rose-500 transition shadow hover:scale-110 active:scale-95 z-10"
+                          aria-label={isInWishlist(product.id) ? "Remove from wishlist" : "Save to wishlist"}
+                          title={isInWishlist(product.id) ? "Saved in wishlist" : "Save to wishlist"}
+                        >
+                          <Heart
+                            className={`w-4 h-4 transition-colors ${
+                              isInWishlist(product.id)
+                                ? "fill-rose-500 text-rose-500"
+                                : "text-gray-400"
+                            }`}
+                          />
+                        </button>
                         <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex justify-center">
                           <Button
                             asChild

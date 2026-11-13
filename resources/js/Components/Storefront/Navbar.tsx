@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Link, usePage } from "@inertiajs/react";
 import GlowsLogo from "@/Components/Brand/GlowsLogo";
+import NotificationBell from "@/Components/Storefront/NotificationBell";
+import { useWishlist } from "@/Contexts/WishlistContext";
 import {
   ShoppingBag,
   Heart,
@@ -18,6 +20,7 @@ interface NavbarProps {
 
 export default function Navbar({ cartCount = 0 }: NavbarProps) {
   const { auth } = usePage<{ auth: { user: any | null } }>().props;
+  const { wishlistCount } = useWishlist();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -131,9 +134,18 @@ export default function Navbar({ cartCount = 0 }: NavbarProps) {
               href="/wishlist"
               className="text-brand-charcoal hover:text-brand-emerald-700 transition p-1 relative"
               aria-label="Wishlist"
+              title="Saved pieces"
             >
               <Heart className="w-5 h-5" />
+              {wishlistCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center shadow">
+                  {wishlistCount > 9 ? "9+" : wishlistCount}
+                </span>
+              )}
             </Link>
+
+            {/* In-App Activity & Notifications Bell */}
+            <NotificationBell />
 
             {/* User Account */}
             {auth.user ? (
@@ -242,6 +254,26 @@ export default function Navbar({ cartCount = 0 }: NavbarProps) {
                     {link.name}
                   </Link>
                 ))}
+              </div>
+
+              {/* Mobile Quick Actions: Wishlist & Bag */}
+              <div className="mt-4 pt-4 border-t border-gray-100 grid grid-cols-2 gap-2 text-center">
+                <Link
+                  href="/wishlist"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center justify-center space-x-1.5 py-2 px-3 rounded-lg bg-rose-50/70 border border-rose-200 text-rose-700 text-xs font-bold"
+                >
+                  <Heart className="w-4 h-4 fill-rose-500 text-rose-500" />
+                  <span>Wishlist {wishlistCount > 0 ? `(${wishlistCount})` : ""}</span>
+                </Link>
+                <Link
+                  href="/cart"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center justify-center space-x-1.5 py-2 px-3 rounded-lg bg-emerald-50/70 border border-emerald-200 text-emerald-800 text-xs font-bold"
+                >
+                  <ShoppingBag className="w-4 h-4 text-emerald-700" />
+                  <span>Bag {cartCount > 0 ? `(${cartCount})` : ""}</span>
+                </Link>
               </div>
             </div>
 
