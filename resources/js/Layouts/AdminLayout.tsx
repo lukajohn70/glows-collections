@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   CheckCircle,
   ShoppingBag,
+  Package,
 } from "lucide-react";
 
 interface AdminLayoutProps {
@@ -34,6 +35,12 @@ export default function AdminLayout({
       href: "/admin/dashboard",
       icon: LayoutDashboard,
       active: url === "/admin/dashboard",
+    },
+    {
+      name: "Products & Media",
+      href: "/admin/products",
+      icon: Package,
+      active: url.startsWith("/admin/products"),
     },
     {
       name: "Orders & Fulfilment",
