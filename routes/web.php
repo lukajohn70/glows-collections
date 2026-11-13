@@ -108,6 +108,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/products/{id}', [\App\Http\Controllers\Admin\AdminProductController::class, 'update'])->name('products.update');
     Route::patch('/products/{id}/toggle-status', [\App\Http\Controllers\Admin\AdminProductController::class, 'toggleStatus'])->name('products.toggle_status');
 
+    // Inventory & Stock Ledger
+    Route::get('/inventory', [\App\Http\Controllers\Admin\AdminInventoryController::class, 'index'])->name('inventory.index');
+    Route::post('/inventory/adjust', [\App\Http\Controllers\Admin\AdminInventoryController::class, 'adjust'])->name('inventory.adjust');
+
     // Orders & Fulfilment
     Route::get('/orders', [\App\Http\Controllers\Admin\AdminOrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{id}', [\App\Http\Controllers\Admin\AdminOrderController::class, 'show'])->name('orders.show');
