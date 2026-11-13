@@ -52,22 +52,31 @@ interface PaginatedProducts {
 interface ShopProps {
   products: PaginatedProducts;
   categories: Category[];
-  filters: {
+  filters?: {
     division?: string;
     category?: string;
     search?: string;
     min_price?: string;
     max_price?: string;
     sort?: string;
-  };
+  } | Record<string, unknown>;
 }
 
 export default function Shop({ products, categories, filters }: ShopProps) {
   const { isInWishlist, toggleWishlist } = useWishlist();
-  const [selectedDivision, setSelectedDivision] = useState(filters.division || "");
-  const [selectedCategory, setSelectedCategory] = useState(filters.category || "");
-  const [searchQuery, setSearchQuery] = useState(filters.search || "");
-  const [selectedSort, setSelectedSort] = useState(filters.sort || "newest");
+  const safeFilters = (Array.isArray(filters) || !filters ? {} : filters) as Record<string, unknown>;
+  const [selectedDivision, setSelectedDivision] = useState(
+    typeof safeFilters.division === "string" ? safeFilters.division : ""
+  );
+  const [selectedCategory, setSelectedCategory] = useState(
+    typeof safeFilters.category === "string" ? safeFilters.category : ""
+  );
+  const [searchQuery, setSearchQuery] = useState(
+    typeof safeFilters.search === "string" ? safeFilters.search : ""
+  );
+  const [selectedSort, setSelectedSort] = useState(
+    typeof safeFilters.sort === "string" ? safeFilters.sort : "newest"
+  );
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
 
   const divisions = [

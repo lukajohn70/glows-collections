@@ -63,7 +63,10 @@ class CatalogueController extends Controller
         return Inertia::render('Storefront/Shop', [
             'products' => $products,
             'categories' => $categories,
-            'filters' => $request->only(['division', 'category', 'search', 'min_price', 'max_price', 'sort']),
+            'filters' => (object) array_filter(
+                $request->only(['division', 'category', 'search', 'min_price', 'max_price', 'sort']),
+                fn ($v) => $v !== null && $v !== ''
+            ),
         ]);
     }
 
