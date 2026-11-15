@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Head, Link, useForm } from "@inertiajs/react";
+import { Head, Link, router, useForm } from "@inertiajs/react";
 import AdminLayout from "@/Layouts/AdminLayout";
 import { Button } from "@/Components/ui/button";
 import { Badge } from "@/Components/ui/badge";
@@ -13,6 +13,10 @@ import {
   FileText,
   MapPin,
   Send,
+  Download,
+  Mail,
+  MessageCircle,
+  Check,
 } from "lucide-react";
 
 interface OrderItem {
@@ -102,6 +106,16 @@ export default function Show({ order }: OrderShowProps) {
     shipmentForm.post(`/admin/orders/${order.id}/shipment`, {
       onSuccess: () => setShowShipmentModal(false),
     });
+  };
+
+  const getWhatsAppTrackingUrl = (s: Shipment) => {
+    const cleanPhone = (order.customer_phone || "").replace(/\D/g, "");
+    const intlPhone = cleanPhone.startsWith("0") ? `234${cleanPhone.slice(1)}` : cleanPhone;
+    const trackingUrl = typeof window !== "undefined"
+      ? `${window.location.origin}/orders/track/${order.uuid}`
+      : `/orders/track/${order.uuid}`;
+    const text = `Hello *${order.customer_name}*,\n\nYour Glows Collections order *#${order.order_number}* has been dispatched via *${s.courier_name}*!\n\n📦 *Waybill Number:* ${s.tracking_number || "In-House Dispatch"}\n🔗 *Live Tracking Link:* ${trackingUrl}\n\nOur concierge team is at your service if you have any questions.\n\nWarm regards,\n*Glows Collections Atelier*`;
+    return `https://wa.me/${intlPhone}?text=${encodeURIComponent(text)}`;
   };
 
   return (
@@ -222,27 +236,84 @@ export default function Show({ order }: OrderShowProps) {
 
               {order.shipments.length === 0 ? (
                 <div className="text-center py-6 text-xs text-gray-400">
-                  No shipments dispatched yet for this order.
+                  No shipments dispatched yet for this order. Click "Dispatch Shipment" above to create one.
                 </div>
               ) : (
                 <div className="divide-y divide-gray-100 text-xs">
                   {order.shipments.map((s) => (
-                    <div key={s.id} className="py-3 space-y-1">
+                    <div key={s.id} className="py-4 space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="font-mono font-bold text-brand-charcoal">
+                        <span className="font-mono font-bold text-brand-charcoal text-sm">
                           {s.shipment_reference}
                         </span>
-                        <Badge variant="secondary" className="capitalize text-[10px]">
+                        <Badge
+                          variant={s.status === "delivered" ? "success" : "secondary"}
+                          className="capitalize text-[10px]"
+                        >
                           {s.status.replace("_", " ")}
                         </Badge>
                       </div>
+
                       <div className="text-gray-600">
                         <strong>Courier:</strong> {s.courier_name} &bull;{" "}
-                        <strong>Waybill:</strong> <span className="font-mono text-brand-emerald-800">{s.tracking_number || "N/A"}</span>
+                        <strong>Waybill:</strong>{" "}
+                        <span className="font-mono font-semibold text-brand-emerald-800">
+                          {s.tracking_number || "In-House Dispatch"}
+                        </span>
                       </div>
+
                       <div className="text-[11px] text-gray-400">
-                        Dispatched: {new Date(s.dispatch_date).toLocaleDateString("en-NG")}
-                        {s.estimated_delivery_date && ` • ETA: ${new Date(s.estimated_delivery_date).toLocaleDateString("en-NG")}`}
+                        Dispatched: {new Date(s.dispatch_date).toLocaleDateString("en-NG", { dateStyle: "medium" })}
+                        {s.estimated_delivery_date &&
+                          ` • ETA: ${new Date(s.estimated_delivery_date).toLocaleDateString("en-NG", { dateStyle: "medium" })}`}
+                        {s.shipping_cost && ` • Cost: ${formatNaira(s.shipping_cost)}`}
+                      </div>
+
+                      {/* Shipment Action Toolbar */}
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        <a
+                          href={`/admin/shipments/${s.id}/waybill`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center text-[11px] font-semibold text-brand-emerald-800 bg-white border border-brand-emerald-300 px-2.5 py-1 rounded hover:bg-brand-emerald-50 transition shadow-xs"
+                          title="Download printable A4 Dispatch Waybill & Packing Slip"
+                        >
+                          <Download className="w-3 h-3 mr-1 text-brand-gold" />
+                          Waybill Slip (PDF)
+                        </a>
+
+                        <button
+                          type="button"
+                          onClick={() => router.post(`/admin/shipments/${s.id}/resend-email`, {}, { preserveScroll: true })}
+                          className="inline-flex items-center text-[11px] font-semibold text-gray-700 bg-white border border-gray-200 px-2.5 py-1 rounded hover:bg-gray-50 transition shadow-xs"
+                          title="Resend dispatch notification email to customer"
+                        >
+                          <Mail className="w-3 h-3 mr-1 text-gray-400" />
+                          Resend Email
+                        </button>
+
+                        <a
+                          href={getWhatsAppTrackingUrl(s)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded hover:bg-emerald-100 transition shadow-xs"
+                          title="Send dispatch & waybill update via WhatsApp"
+                        >
+                          <MessageCircle className="w-3 h-3 mr-1 text-emerald-600" />
+                          WhatsApp Customer
+                        </a>
+
+                        {s.status !== "delivered" && (
+                          <button
+                            type="button"
+                            onClick={() => router.patch(`/admin/shipments/${s.id}/status`, { status: "delivered" }, { preserveScroll: true })}
+                            className="inline-flex items-center text-[11px] font-semibold text-white bg-brand-emerald-800 hover:bg-brand-emerald-900 px-2.5 py-1 rounded transition shadow-xs ml-auto"
+                            title="Mark this shipment as successfully delivered"
+                          >
+                            <Check className="w-3 h-3 mr-1" />
+                            Mark Delivered
+                          </button>
+                        )}
                       </div>
                     </div>
                   ))}

@@ -129,6 +129,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/orders/{id}', [\App\Http\Controllers\Admin\AdminOrderController::class, 'show'])->name('orders.show');
     Route::patch('/orders/{id}/status', [\App\Http\Controllers\Admin\AdminOrderController::class, 'updateStatus'])->name('orders.status');
     Route::post('/orders/{id}/shipment', [\App\Http\Controllers\Admin\AdminOrderController::class, 'createShipment'])->name('orders.shipment');
+    Route::get('/shipments/{id}/waybill', [\App\Http\Controllers\Admin\AdminOrderController::class, 'downloadWaybill'])->name('shipments.waybill');
+    Route::post('/shipments/{id}/resend-email', [\App\Http\Controllers\Admin\AdminOrderController::class, 'resendDispatchEmail'])->name('shipments.resend-email');
+    Route::patch('/shipments/{id}/status', [\App\Http\Controllers\Admin\AdminOrderController::class, 'updateShipmentStatus'])->name('shipments.status');
 
     // Invoices Management
     Route::get('/invoices', [\App\Http\Controllers\Admin\AdminInvoiceController::class, 'index'])->name('invoices.index');

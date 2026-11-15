@@ -3,10 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\OrderDispatchedMailable;
 use App\Models\Order;
 use App\Models\Shipment;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -88,7 +92,7 @@ class AdminOrderController extends Controller
      */
     public function createShipment(Request $request, int $id): RedirectResponse
     {
-        $order = Order::findOrFail($id);
+        $order = Order::with('items')->findOrFail($id);
 
         $validated = $request->validate([
             'courier_name' => 'required|string|max:100', // e.g., 'GIG Logistics', 'DHL Express', 'Kwik'
@@ -103,7 +107,7 @@ class AdminOrderController extends Controller
         $shipmentCount = Shipment::whereYear('created_at', $year)->count() + 1;
         $reference = sprintf('GC-SHP-%04d-%06d', $year, $shipmentCount);
 
-        Shipment::create([
+        $shipment = Shipment::create([
             'order_id' => $order->id,
             'shipment_reference' => $reference,
             'courier_name' => $validated['courier_name'],
@@ -119,6 +123,70 @@ class AdminOrderController extends Controller
         // Advance order status to dispatched
         $order->update(['order_status' => 'dispatched']);
 
-        return back()->with('success', "Shipment {$reference} dispatched via {$validated['courier_name']}! Order status updated to DISPATCHED.");
+        // Send dispatch notification email to customer
+        if ($order->customer_email) {
+            try {
+                Mail::to($order->customer_email)->send(new OrderDispatchedMailable($order, $shipment));
+            } catch (\Throwable $e) {
+                Log::error("Failed to send OrderDispatchedMailable for shipment {$shipment->id}: " . $e->getMessage());
+            }
+        }
+
+        return back()->with('success', "Shipment {$reference} dispatched via {$validated['courier_name']}! Waybill generated and dispatch email sent to {$order->customer_email}.");
+    }
+
+    /**
+     * Download or stream the official A4 Dispatch Waybill & Packing Slip PDF.
+     */
+    public function downloadWaybill(int $shipmentId)
+    {
+        $shipment = Shipment::with('order.items')->findOrFail($shipmentId);
+        $order = $shipment->order;
+
+        $pdf = Pdf::loadView('pdf.waybill', [
+            'shipment' => $shipment,
+            'order' => $order,
+        ])->setPaper('a4', 'portrait');
+
+        return $pdf->download("{$shipment->shipment_reference}-waybill.pdf");
+    }
+
+    /**
+     * Resend the dispatch notification email with waybill PDF attachment.
+     */
+    public function resendDispatchEmail(int $shipmentId): RedirectResponse
+    {
+        $shipment = Shipment::with('order.items')->findOrFail($shipmentId);
+        $order = $shipment->order;
+
+        if (!$order || !$order->customer_email) {
+            return back()->with('error', 'Customer email address is not recorded on this order.');
+        }
+
+        Mail::to($order->customer_email)->send(new OrderDispatchedMailable($order, $shipment));
+
+        return back()->with('success', "Dispatch waybill email resent to {$order->customer_email}.");
+    }
+
+    /**
+     * Update the logistics delivery status of an existing shipment.
+     */
+    public function updateShipmentStatus(Request $request, int $shipmentId): RedirectResponse
+    {
+        $shipment = Shipment::with('order')->findOrFail($shipmentId);
+
+        $validated = $request->validate([
+            'status' => 'required|in:processing,ready_for_dispatch,dispatched,in_transit,out_for_delivery,delivered,failed,returned',
+        ]);
+
+        $updates = ['status' => $validated['status']];
+        if ($validated['status'] === 'delivered') {
+            $updates['delivered_at'] = now();
+            $shipment->order?->update(['order_status' => 'delivered']);
+        }
+
+        $shipment->update($updates);
+
+        return back()->with('success', "Shipment {$shipment->shipment_reference} marked as " . strtoupper(str_replace('_', ' ', $validated['status'])));
     }
 }
