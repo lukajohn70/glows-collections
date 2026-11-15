@@ -20,6 +20,7 @@ import {
 interface ProductCardProps {
   id: number;
   name: string;
+  slug?: string;
   category: string;
   division: string;
   price: number;
@@ -27,6 +28,33 @@ interface ProductCardProps {
   image: string;
   tag?: string;
   isFabric?: boolean;
+}
+
+interface CollectionItem {
+  id: number;
+  name: string;
+  slug: string;
+  description: string | null;
+  banner_image: string | null;
+  products_count?: number;
+}
+
+interface ProductItem {
+  id: number;
+  name: string;
+  slug: string;
+  division: string;
+  product_type?: string;
+  base_price: string | number;
+  sale_price?: string | number | null;
+  primary_image?: string;
+  category?: { id?: number; name: string; slug?: string };
+}
+
+interface WelcomeProps {
+  featuredProducts?: ProductItem[];
+  collections?: CollectionItem[];
+  categories?: any[];
 }
 
 const mockFeaturedProducts: ProductCardProps[] = [
@@ -87,8 +115,29 @@ const mockFeaturedProducts: ProductCardProps[] = [
   },
 ];
 
-export default function Welcome() {
+export default function Welcome({
+  featuredProducts = [],
+  collections = [],
+  categories = [],
+}: WelcomeProps) {
   const { isInWishlist, toggleWishlist } = useWishlist();
+
+  const displayProducts: ProductCardProps[] =
+    featuredProducts && featuredProducts.length > 0
+      ? featuredProducts.map((p) => ({
+          id: p.id,
+          name: p.name,
+          slug: p.slug,
+          category: p.category?.name || "Exclusive Atelier",
+          division: p.division,
+          price: Number(p.sale_price || p.base_price),
+          image:
+            p.primary_image ||
+            "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=800&q=80",
+          tag: p.product_type || "Signature",
+          isFabric: p.division === "fabrics",
+        }))
+      : mockFeaturedProducts.map((p) => ({ ...p, slug: String(p.id) }));
   return (
     <StorefrontLayout>
       <Head title="Glows Collections — Timeless Elegance, Beautifully Crafted" />
@@ -316,6 +365,67 @@ export default function Welcome() {
         </div>
       </section>
 
+      {/* Curated Seasonal Drops & Atelier Collections */}
+      {collections && collections.length > 0 && (
+        <section className="py-16 bg-[#FAF8F5] border-y border-brand-gold/20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between mb-10">
+              <div>
+                <span className="text-xs uppercase tracking-[0.25em] text-brand-emerald-700 font-semibold flex items-center">
+                  <Sparkles className="w-3.5 h-3.5 mr-1.5 text-brand-gold" />
+                  Atelier Drops
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-serif text-brand-charcoal mt-1">
+                  Seasonal Curated Collections
+                </h2>
+              </div>
+              <Link
+                href="/shop"
+                className="mt-3 md:mt-0 text-xs uppercase font-semibold tracking-wider text-brand-emerald-800 hover:text-brand-gold transition flex items-center"
+              >
+                Browse All Drops <ArrowRight className="w-3.5 h-3.5 ml-1" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {collections.map((col) => (
+                <Link
+                  key={col.id}
+                  href={`/shop?collection=${col.slug}`}
+                  className="group relative h-80 rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-500 border border-brand-gold/30"
+                >
+                  {col.banner_image ? (
+                    <img
+                      src={col.banner_image}
+                      alt={col.name}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-brand-emerald-950 via-brand-charcoal to-brand-emerald-900" />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-6 flex flex-col justify-end">
+                    <span className="text-[10px] uppercase tracking-widest font-bold text-brand-gold bg-black/40 backdrop-blur-xs px-2.5 py-1 rounded w-max border border-brand-gold/30 mb-2">
+                      Limited Capsule
+                    </span>
+                    <h3 className="text-xl font-serif font-bold text-white group-hover:text-brand-gold-300 transition">
+                      {col.name}
+                    </h3>
+                    {col.description && (
+                      <p className="text-xs text-gray-300 line-clamp-2 mt-1 font-light">
+                        {col.description}
+                      </p>
+                    )}
+                    <span className="text-xs text-white/90 font-semibold mt-3 inline-flex items-center group-hover:text-brand-gold transition">
+                      Explore Capsule ({col.products_count ?? 0} pieces) <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Featured Products Showcase */}
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -337,7 +447,7 @@ export default function Welcome() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {mockFeaturedProducts.map((product) => (
+            {displayProducts.map((product) => (
               <Card
                 key={product.id}
                 className="group border border-gray-100 hover:border-brand-gold/40 transition-all duration-300 overflow-hidden shadow-sm hover:shadow-xl"
@@ -364,7 +474,7 @@ export default function Welcome() {
                       toggleWishlist({
                         id: product.id,
                         name: product.name,
-                        slug: String(product.id),
+                        slug: product.slug || String(product.id),
                         division: product.division,
                         base_price: product.price,
                         primary_image: product.image,
@@ -392,7 +502,7 @@ export default function Welcome() {
                       className="w-full uppercase text-[11px] tracking-wider font-semibold shadow-lg"
                       asChild
                     >
-                      <Link href={`/shop/products/${product.id}`}>
+                      <Link href={`/shop/products/${product.slug || product.id}`}>
                         <ShoppingBag className="w-3.5 h-3.5 mr-1.5" />
                         Select Options
                       </Link>
@@ -406,7 +516,7 @@ export default function Welcome() {
                     <span>{product.category}</span>
                   </div>
                   <h4 className="font-serif text-lg font-medium text-brand-charcoal group-hover:text-brand-emerald-700 transition">
-                    <Link href={`/shop/products/${product.id}`}>
+                    <Link href={`/shop/products/${product.slug || product.id}`}>
                       {product.name}
                     </Link>
                   </h4>

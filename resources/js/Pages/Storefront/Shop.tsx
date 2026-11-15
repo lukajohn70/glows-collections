@@ -6,9 +6,15 @@ import { Badge } from "@/Components/ui/badge";
 import { Card, CardContent } from "@/Components/ui/card";
 import { formatNaira } from "@/lib/utils";
 import { useWishlist } from "@/Contexts/WishlistContext";
-import { Filter, ShoppingBag, Heart, Search, X } from "lucide-react";
+import { Filter, ShoppingBag, Heart, Search, X, Sparkles } from "lucide-react";
 
 interface Category {
+  id: number;
+  name: string;
+  slug: string;
+}
+
+interface Collection {
   id: number;
   name: string;
   slug: string;
@@ -52,9 +58,11 @@ interface PaginatedProducts {
 interface ShopProps {
   products: PaginatedProducts;
   categories: Category[];
+  collections?: Collection[];
   filters?: {
     division?: string;
     category?: string;
+    collection?: string;
     search?: string;
     min_price?: string;
     max_price?: string;
@@ -62,7 +70,7 @@ interface ShopProps {
   } | Record<string, unknown>;
 }
 
-export default function Shop({ products, categories, filters }: ShopProps) {
+export default function Shop({ products, categories, collections = [], filters }: ShopProps) {
   const { isInWishlist, toggleWishlist } = useWishlist();
   const safeFilters = (Array.isArray(filters) || !filters ? {} : filters) as Record<string, unknown>;
   const [selectedDivision, setSelectedDivision] = useState(
@@ -70,6 +78,9 @@ export default function Shop({ products, categories, filters }: ShopProps) {
   );
   const [selectedCategory, setSelectedCategory] = useState(
     typeof safeFilters.category === "string" ? safeFilters.category : ""
+  );
+  const [selectedCollection, setSelectedCollection] = useState(
+    typeof safeFilters.collection === "string" ? safeFilters.collection : ""
   );
   const [searchQuery, setSearchQuery] = useState(
     typeof safeFilters.search === "string" ? safeFilters.search : ""
@@ -93,6 +104,7 @@ export default function Shop({ products, categories, filters }: ShopProps) {
     const params: Record<string, string> = {
       division: selectedDivision,
       category: selectedCategory,
+      collection: selectedCollection,
       search: searchQuery,
       sort: selectedSort,
       ...overrides,
@@ -114,6 +126,7 @@ export default function Shop({ products, categories, filters }: ShopProps) {
   const clearAllFilters = () => {
     setSelectedDivision("");
     setSelectedCategory("");
+    setSelectedCollection("");
     setSearchQuery("");
     setSelectedSort("newest");
     router.get("/shop", {});
@@ -263,6 +276,50 @@ export default function Shop({ products, categories, filters }: ShopProps) {
                 ))}
               </ul>
             </div>
+
+            {/* Curated Collections & Drops */}
+            {collections && collections.length > 0 && (
+              <div>
+                <h3 className="font-serif text-lg font-medium text-brand-charcoal mb-4 flex items-center">
+                  <Sparkles className="w-4 h-4 mr-1.5 text-brand-gold" />
+                  Collections & Drops
+                </h3>
+                <ul className="space-y-1.5 text-xs">
+                  <li>
+                    <button
+                      onClick={() => {
+                        setSelectedCollection("");
+                        applyFilters({ collection: "" });
+                      }}
+                      className={`w-full text-left py-1 px-2 rounded transition ${
+                        selectedCollection === ""
+                          ? "bg-brand-emerald-50 text-brand-emerald-800 font-semibold"
+                          : "text-gray-600 hover:text-brand-charcoal hover:bg-gray-50"
+                      }`}
+                    >
+                      All Collections
+                    </button>
+                  </li>
+                  {collections.map((col) => (
+                    <li key={col.id}>
+                      <button
+                        onClick={() => {
+                          setSelectedCollection(col.slug);
+                          applyFilters({ collection: col.slug });
+                        }}
+                        className={`w-full text-left py-1 px-2 rounded transition ${
+                          selectedCollection === col.slug
+                            ? "bg-brand-gold/15 text-brand-charcoal font-semibold border-l-2 border-brand-gold pl-2"
+                            : "text-gray-600 hover:text-brand-charcoal hover:bg-gray-50"
+                        }`}
+                      >
+                        {col.name}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {/* Nationwide Delivery Note */}
             <div className="p-4 bg-brand-cream rounded-lg border border-brand-gold/30 text-xs space-y-1">

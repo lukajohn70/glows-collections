@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Collection;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -28,6 +29,13 @@ class CatalogueController extends Controller
         if ($categorySlug = $request->input('category')) {
             $query->whereHas('category', function ($q) use ($categorySlug) {
                 $q->where('slug', $categorySlug);
+            });
+        }
+
+        // Filter by collection slug
+        if ($collectionSlug = $request->input('collection')) {
+            $query->whereHas('collection', function ($q) use ($collectionSlug) {
+                $q->where('slug', $collectionSlug);
             });
         }
 
@@ -59,12 +67,14 @@ class CatalogueController extends Controller
 
         $products = $query->paginate(12)->withQueryString();
         $categories = Category::where('is_active', true)->get(['id', 'name', 'slug']);
+        $collections = Collection::where('is_active', true)->get(['id', 'name', 'slug']);
 
         return Inertia::render('Storefront/Shop', [
             'products' => $products,
             'categories' => $categories,
+            'collections' => $collections,
             'filters' => (object) array_filter(
-                $request->only(['division', 'category', 'search', 'min_price', 'max_price', 'sort']),
+                $request->only(['division', 'category', 'collection', 'search', 'min_price', 'max_price', 'sort']),
                 fn ($v) => $v !== null && $v !== ''
             ),
         ]);

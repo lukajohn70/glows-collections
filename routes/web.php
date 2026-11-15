@@ -6,6 +6,7 @@ use App\Http\Controllers\Storefront\BankTransferSubmissionController;
 use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CatalogueController;
 use App\Http\Controllers\Storefront\CheckoutController;
+use App\Http\Controllers\Storefront\HomeController;
 use App\Http\Controllers\Storefront\InfoPageController;
 use App\Http\Controllers\Storefront\InvoiceController;
 use App\Http\Controllers\Storefront\OrderTrackingController;
@@ -22,14 +23,7 @@ use Inertia\Inertia;
 */
 
 // Homepage
-Route::get('/', function () {
-    return Inertia::render('Welcome', [
-        'canLogin' => Route::has('login'),
-        'canRegister' => Route::has('register'),
-        'laravelVersion' => Application::VERSION,
-        'phpVersion' => PHP_VERSION,
-    ]);
-})->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Catalogue & Products
 Route::get('/shop', [CatalogueController::class, 'index'])->name('shop.index');
