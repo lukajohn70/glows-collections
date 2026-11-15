@@ -112,6 +112,18 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/inventory', [\App\Http\Controllers\Admin\AdminInventoryController::class, 'index'])->name('inventory.index');
     Route::post('/inventory/adjust', [\App\Http\Controllers\Admin\AdminInventoryController::class, 'adjust'])->name('inventory.adjust');
 
+    // Category Management
+    Route::get('/categories', [\App\Http\Controllers\Admin\AdminCategoryController::class, 'index'])->name('categories.index');
+    Route::post('/categories', [\App\Http\Controllers\Admin\AdminCategoryController::class, 'store'])->name('categories.store');
+    Route::post('/categories/{id}', [\App\Http\Controllers\Admin\AdminCategoryController::class, 'update'])->name('categories.update');
+    Route::patch('/categories/{id}/toggle-status', [\App\Http\Controllers\Admin\AdminCategoryController::class, 'toggleStatus'])->name('categories.toggle_status');
+
+    // Collection Management
+    Route::get('/collections', [\App\Http\Controllers\Admin\AdminCollectionController::class, 'index'])->name('collections.index');
+    Route::post('/collections', [\App\Http\Controllers\Admin\AdminCollectionController::class, 'store'])->name('collections.store');
+    Route::post('/collections/{id}', [\App\Http\Controllers\Admin\AdminCollectionController::class, 'update'])->name('collections.update');
+    Route::patch('/collections/{id}/toggle-status', [\App\Http\Controllers\Admin\AdminCollectionController::class, 'toggleStatus'])->name('collections.toggle_status');
+
     // Orders & Fulfilment
     Route::get('/orders', [\App\Http\Controllers\Admin\AdminOrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{id}', [\App\Http\Controllers\Admin\AdminOrderController::class, 'show'])->name('orders.show');
