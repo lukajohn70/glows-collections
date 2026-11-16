@@ -6,6 +6,7 @@ use App\Actions\Payments\RecordVerifiedPaymentAction;
 use App\Http\Controllers\Controller;
 use App\Models\Invoice;
 use App\Models\PaymentTransaction;
+use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -29,7 +30,7 @@ class PaystackController extends Controller
                 ->with('success', 'This invoice has already been fully paid.');
         }
 
-        $secretKey = config('services.paystack.secret_key', env('PAYSTACK_SECRET_KEY'));
+        $secretKey = $this->getSecretKey();
         $reference = 'GC-PAY-' . strtoupper(uniqid());
         $amountInKobo = (int) round(((float) $invoice->balance_due) * 100);
 
@@ -90,7 +91,7 @@ class PaystackController extends Controller
             return redirect()->route('home')->with('error', 'Missing transaction reference.');
         }
 
-        $secretKey = config('services.paystack.secret_key', env('PAYSTACK_SECRET_KEY'));
+        $secretKey = $this->getSecretKey();
 
         if (! empty($secretKey) && ! str_starts_with($secretKey, 'dummy')) {
             try {
@@ -153,7 +154,7 @@ class PaystackController extends Controller
      */
     public function webhook(Request $request)
     {
-        $secretKey = config('services.paystack.secret_key', env('PAYSTACK_SECRET_KEY'));
+        $secretKey = $this->getSecretKey();
         $signature = $request->header('X-Paystack-Signature');
         $payload = $request->getContent();
 
@@ -184,5 +185,21 @@ class PaystackController extends Controller
         }
 
         return response()->json(['status' => 'processed'], 200);
+    }
+
+    /**
+     * Resolve Paystack secret key with priority on database settings console override.
+     */
+    protected function getSecretKey(): ?string
+    {
+        return Setting::get('paystack_secret_key') ?: config('services.paystack.secret_key', env('PAYSTACK_SECRET_KEY'));
+    }
+
+    /**
+     * Resolve Paystack public key with priority on database settings console override.
+     */
+    protected function getPublicKey(): ?string
+    {
+        return Setting::get('paystack_public_key') ?: config('services.paystack.public_key', env('PAYSTACK_PUBLIC_KEY'));
     }
 }

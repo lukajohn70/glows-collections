@@ -14,6 +14,7 @@ use App\Models\LoyaltyAccount;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\ProductVariant;
+use App\Models\Setting;
 use App\Models\ShippingZone;
 use App\Models\StockMovement;
 use App\Services\CartService;
@@ -50,13 +51,13 @@ class CheckoutController extends Controller
             ? LoyaltyAccount::getOrCreateForUser($request->user())
             : null;
 
-        // Bank details configurable for bank transfer checkout
+        // Bank details dynamically retrieved from Settings with sensible fallbacks
         $bankDetails = [
-            'bank_name' => 'Zenith Bank PLC',
-            'account_name' => 'Glows Collections Limited',
-            'account_number' => '1223456789',
-            'sort_code' => '057150013',
-            'instructions' => 'Please include your Invoice Number as the transfer narration for swift verification.',
+            'bank_name' => Setting::get('bank_name', 'Zenith Bank PLC'),
+            'account_name' => Setting::get('account_name', 'Glows Collections Limited'),
+            'account_number' => Setting::get('account_number', '1223456789'),
+            'sort_code' => Setting::get('sort_code', '057150013'),
+            'instructions' => Setting::get('bank_instructions', 'Please include your Invoice Number as the transfer narration for swift verification.'),
         ];
 
         return Inertia::render('Storefront/Checkout', [

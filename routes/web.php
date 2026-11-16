@@ -165,6 +165,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/coupons', [\App\Http\Controllers\Admin\AdminCouponController::class, 'store'])->name('coupons.store');
     Route::patch('/coupons/{id}/toggle-status', [\App\Http\Controllers\Admin\AdminCouponController::class, 'toggleStatus'])->name('coupons.toggle_status');
     Route::delete('/coupons/{id}', [\App\Http\Controllers\Admin\AdminCouponController::class, 'destroy'])->name('coupons.destroy');
+
+    // System Settings & Paystack Gateway Console
+    Route::get('/settings', [\App\Http\Controllers\Admin\AdminSettingsController::class, 'index'])->name('settings.index');
+    Route::post('/settings/paystack', [\App\Http\Controllers\Admin\AdminSettingsController::class, 'updatePaystack'])->name('settings.paystack');
+    Route::post('/settings/paystack/test', [\App\Http\Controllers\Admin\AdminSettingsController::class, 'testPaystackConnection'])->name('settings.paystack.test');
+    Route::post('/settings/store', [\App\Http\Controllers\Admin\AdminSettingsController::class, 'updateStore'])->name('settings.store');
 });
 
 require __DIR__.'/auth.php';

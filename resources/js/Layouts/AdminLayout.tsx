@@ -18,6 +18,7 @@ import {
   Tag,
   Sparkles,
   Ticket,
+  Settings,
 } from "lucide-react";
 
 interface AdminLayoutProps {
@@ -100,6 +101,12 @@ export default function AdminLayout({
       href: "/admin/reports/financial",
       icon: CreditCard,
       active: url.startsWith("/admin/reports"),
+    },
+    {
+      name: "Settings & Gateway",
+      href: "/admin/settings",
+      icon: Settings,
+      active: url.startsWith("/admin/settings"),
     },
   ];
 
