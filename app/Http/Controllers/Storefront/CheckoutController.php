@@ -4,9 +4,13 @@ namespace App\Http\Controllers\Storefront;
 
 use App\Actions\Invoices\GenerateInvoiceSequenceAction;
 use App\Http\Controllers\Controller;
+use App\Mail\LowStockAlertMailable;
 use App\Mail\OrderPlacedMailable;
+use App\Models\Coupon;
+use App\Models\CouponUsage;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
+use App\Models\LoyaltyAccount;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\ProductVariant;
@@ -32,7 +36,7 @@ class CheckoutController extends Controller
     /**
      * Display the checkout page.
      */
-    public function index(): Response|RedirectResponse
+    public function index(Request $request): Response|RedirectResponse
     {
         $cart = $this->cartService->getCart();
 
@@ -41,6 +45,10 @@ class CheckoutController extends Controller
         }
 
         $zones = ShippingZone::where('is_active', true)->get();
+
+        $loyaltyAccount = $request->user()
+            ? LoyaltyAccount::getOrCreateForUser($request->user())
+            : null;
 
         // Bank details configurable for bank transfer checkout
         $bankDetails = [
@@ -55,6 +63,12 @@ class CheckoutController extends Controller
             'cart' => $cart,
             'zones' => $zones,
             'bankDetails' => $bankDetails,
+            'loyaltyAccount' => $loyaltyAccount ? [
+                'tier' => $loyaltyAccount->tier,
+                'tier_label' => $loyaltyAccount->tier_label,
+                'points_balance' => $loyaltyAccount->points_balance,
+                'monetary_value' => $loyaltyAccount->monetary_value,
+            ] : null,
         ]);
     }
 
@@ -87,11 +101,14 @@ class CheckoutController extends Controller
         $deliveryFee = $shippingZone ? (float) $shippingZone->base_rate : 5000.00;
 
         $subtotal = (float) $cart['subtotal'];
-        $totalAmount = $subtotal + $deliveryFee;
+        $discountAmount = (float) ($cart['total_discount'] ?? 0.00);
+        $couponCode = $cart['coupon']['code'] ?? null;
+        $totalAmount = round(max(0, $subtotal - $discountAmount) + $deliveryFee, 2);
 
         // Process atomically with row-locking on inventory variants
-        $result = DB::transaction(function () use ($validated, $cart, $subtotal, $deliveryFee, $totalAmount, $request) {
+        $result = DB::transaction(function () use ($validated, $cart, $subtotal, $deliveryFee, $discountAmount, $couponCode, $totalAmount, $request) {
             $year = (int) date('Y');
+            $lowStockItems = [];
 
             // 1. Verify and lock variants stock
             foreach ($cart['items'] as $item) {
@@ -120,8 +137,9 @@ class CheckoutController extends Controller
                 'delivery_landmark' => $validated['delivery_landmark'] ?? null,
                 'delivery_instructions' => $validated['delivery_instructions'] ?? null,
                 'subtotal' => $subtotal,
+                'coupon_code' => $couponCode,
                 'delivery_fee' => $deliveryFee,
-                'discount_amount' => 0.00,
+                'discount_amount' => $discountAmount,
                 'tax_amount' => 0.00,
                 'total_amount' => $totalAmount,
                 'order_status' => $validated['payment_method'] === 'bank_transfer' ? 'payment_review' : 'pending_payment',
@@ -155,6 +173,15 @@ class CheckoutController extends Controller
                 $newQty = $prevQty - (float) $item['quantity'];
                 $variant->update(['stock_quantity' => $newQty]);
 
+                // Low-stock threshold check
+                if ($newQty <= (float) $variant->low_stock_threshold) {
+                    $lowStockItems[] = [
+                        'variant' => $variant,
+                        'remaining' => $newQty,
+                        'threshold' => (float) $variant->low_stock_threshold,
+                    ];
+                }
+
                 // Record audit stock movement
                 StockMovement::create([
                     'product_variant_id' => $variant->id,
@@ -186,8 +213,9 @@ class CheckoutController extends Controller
                 'billing_address' => "{$validated['delivery_address']}, {$validated['delivery_city']}, {$validated['delivery_state']}",
                 'currency' => 'NGN',
                 'subtotal' => $subtotal,
+                'coupon_code' => $couponCode,
                 'delivery_fee' => $deliveryFee,
-                'discount_amount' => 0.00,
+                'discount_amount' => $discountAmount,
                 'tax_amount' => 0.00,
                 'total_amount' => $totalAmount,
                 'amount_paid' => 0.00,
@@ -217,7 +245,39 @@ class CheckoutController extends Controller
                 ]);
             }
 
-            return ['order' => $order, 'invoice' => $invoice];
+            // 7.5 Record Coupon Usage if coupon applied
+            if ($couponCode) {
+                $couponModel = Coupon::where('code', $couponCode)->first();
+                if ($couponModel) {
+                    $couponModel->increment('usage_count');
+                    CouponUsage::create([
+                        'coupon_id' => $couponModel->id,
+                        'order_id' => $order->id,
+                        'user_id' => $request->user()?->id,
+                        'customer_email' => $validated['customer_email'],
+                        'discount_amount' => (float) ($cart['coupon_discount'] ?? 0.00),
+                    ]);
+                }
+            }
+
+            // 7.6 Settle Loyalty Points & Award Purchase Points
+            if ($request->user()) {
+                $loyaltyAccount = LoyaltyAccount::getOrCreateForUser($request->user());
+
+                // If points were redeemed
+                if (!empty($cart['loyalty']['points'])) {
+                    $loyaltyAccount->redeemPoints((int) $cart['loyalty']['points'], $order->order_number);
+                }
+
+                // Award points on paid/ordered total
+                $loyaltyAccount->recordOrderSpend($totalAmount, $order->order_number);
+            }
+
+            return [
+                'order' => $order,
+                'invoice' => $invoice,
+                'lowStockItems' => $lowStockItems,
+            ];
         });
 
         // Clear cart after successful transaction
@@ -230,6 +290,18 @@ class CheckoutController extends Controller
             );
         } catch (\Throwable $e) {
             Log::warning("Order confirmation email could not be sent: {$e->getMessage()}");
+        }
+
+        // 9. Dispatch Low Stock Alert to Inventory Managers if triggered
+        if (!empty($result['lowStockItems'])) {
+            try {
+                $alertRecipient = config('mail.admin_address', 'inventory@glowscollections.com');
+                Mail::to($alertRecipient)->send(
+                    new LowStockAlertMailable($result['lowStockItems'], $result['order']->order_number)
+                );
+            } catch (\Throwable $e) {
+                Log::warning("Low stock alert email could not be sent: {$e->getMessage()}");
+            }
         }
 
         // Redirect according to payment choice

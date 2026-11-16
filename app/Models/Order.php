@@ -27,6 +27,7 @@ class Order extends Model
         'delivery_landmark',
         'delivery_instructions',
         'subtotal',
+        'coupon_code',
         'delivery_fee',
         'discount_amount',
         'tax_amount',

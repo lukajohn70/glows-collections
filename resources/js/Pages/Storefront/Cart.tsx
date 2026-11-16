@@ -4,7 +4,7 @@ import StorefrontLayout from "@/Layouts/StorefrontLayout";
 import { Button } from "@/Components/ui/button";
 import { formatNaira } from "@/lib/utils";
 import { useWishlist } from "@/Contexts/WishlistContext";
-import { Trash2, ShoppingBag, ArrowRight, ShieldCheck, Truck, ArrowLeft, Heart, MessageCircle, Scissors } from "lucide-react";
+import { Trash2, ShoppingBag, ArrowRight, ShieldCheck, Truck, ArrowLeft, Heart, MessageCircle, Scissors, Tag, Ticket, Crown, X, Sparkles } from "lucide-react";
 
 interface CartItem {
   key: string;
@@ -31,12 +31,75 @@ interface CartProps {
   cart: {
     items: CartItem[];
     subtotal: number;
+    coupon?: {
+      code: string;
+      discount_amount: number;
+      discount_type: string;
+      discount_value: number;
+      description?: string;
+    } | null;
+    coupon_discount?: number;
+    loyalty?: {
+      points: number;
+      discount_amount: number;
+    } | null;
+    loyalty_discount?: number;
+    total_discount?: number;
+    final_subtotal?: number;
     items_count: number;
   };
+  loyaltyAccount?: {
+    tier: string;
+    tier_label: string;
+    points_balance: number;
+    monetary_value: number;
+    multiplier: number;
+  } | null;
 }
 
-export default function Cart({ cart }: CartProps) {
+export default function Cart({ cart, loyaltyAccount }: CartProps) {
   const { toggleWishlist } = useWishlist();
+  const [couponInput, setCouponInput] = React.useState("");
+  const [applyingCoupon, setApplyingCoupon] = React.useState(false);
+  const [pointsToRedeem, setPointsToRedeem] = React.useState<number>(100);
+  const [applyingLoyalty, setApplyingLoyalty] = React.useState(false);
+
+  const handleApplyCoupon = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!couponInput.trim()) return;
+    setApplyingCoupon(true);
+    router.post(
+      "/cart/coupon",
+      { code: couponInput.trim() },
+      {
+        preserveScroll: true,
+        onSuccess: () => setCouponInput(""),
+        onFinish: () => setApplyingCoupon(false),
+      }
+    );
+  };
+
+  const handleRemoveCoupon = () => {
+    router.delete("/cart/coupon", { preserveScroll: true });
+  };
+
+  const handleApplyLoyalty = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pointsToRedeem || pointsToRedeem <= 0) return;
+    setApplyingLoyalty(true);
+    router.post(
+      "/cart/loyalty",
+      { points: pointsToRedeem },
+      {
+        preserveScroll: true,
+        onFinish: () => setApplyingLoyalty(false),
+      }
+    );
+  };
+
+  const handleRemoveLoyalty = () => {
+    router.delete("/cart/loyalty", { preserveScroll: true });
+  };
 
   const whatsappCartUrl = React.useMemo(() => {
     if (!cart.items || cart.items.length === 0) return "#";
@@ -227,19 +290,125 @@ export default function Cart({ cart }: CartProps) {
                       {formatNaira(cart.subtotal)}
                     </span>
                   </div>
+
+                  {/* Active Coupon Discount Row */}
+                  {cart.coupon && (
+                    <div className="flex items-center justify-between text-emerald-700 bg-emerald-50/70 p-2 rounded-lg border border-emerald-200">
+                      <div className="flex items-center space-x-1.5">
+                        <Ticket className="w-3.5 h-3.5 text-emerald-600" />
+                        <span className="font-mono font-bold">{cart.coupon.code}</span>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <span className="font-bold">-{formatNaira(cart.coupon_discount || 0)}</span>
+                        <button
+                          onClick={handleRemoveCoupon}
+                          className="text-gray-400 hover:text-rose-600"
+                          title="Remove Coupon"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Active Loyalty Discount Row */}
+                  {cart.loyalty && (
+                    <div className="flex items-center justify-between text-brand-emerald-800 bg-[#FAF8F5] p-2 rounded-lg border border-brand-gold/30">
+                      <div className="flex items-center space-x-1.5">
+                        <Crown className="w-3.5 h-3.5 text-brand-gold" />
+                        <span>VIP Points ({cart.loyalty.points} pts)</span>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <span className="font-bold text-emerald-700">-{formatNaira(cart.loyalty_discount || 0)}</span>
+                        <button
+                          onClick={handleRemoveLoyalty}
+                          className="text-gray-400 hover:text-rose-600"
+                          title="Remove Points"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
                   <div className="flex justify-between text-gray-600">
                     <span>Estimated Shipping</span>
                     <span className="text-gray-400 italic">
                       Calculated at checkout
                     </span>
                   </div>
+
                   <div className="pt-3 border-t flex justify-between text-sm font-bold text-brand-charcoal">
                     <span>Total Subtotal</span>
-                    <span className="text-brand-emerald-800 text-base">
-                      {formatNaira(cart.subtotal)}
+                    <span className="text-brand-emerald-800 text-base font-mono">
+                      {formatNaira(cart.final_subtotal ?? cart.subtotal)}
                     </span>
                   </div>
                 </div>
+
+                {/* Promotional Coupon Input */}
+                {!cart.coupon && (
+                  <form onSubmit={handleApplyCoupon} className="pt-2 border-t border-gray-100">
+                    <label className="block text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-1">
+                      Promotional Coupon Code
+                    </label>
+                    <div className="flex space-x-2">
+                      <input
+                        type="text"
+                        placeholder="e.g. WELCOME10"
+                        value={couponInput}
+                        onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                        className="flex-1 text-xs font-mono uppercase rounded-lg border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
+                      />
+                      <Button
+                        type="submit"
+                        variant="outline"
+                        size="sm"
+                        disabled={applyingCoupon || !couponInput.trim()}
+                        className="text-xs shrink-0"
+                      >
+                        {applyingCoupon ? "..." : "Apply"}
+                      </Button>
+                    </div>
+                  </form>
+                )}
+
+                {/* Loyalty Points Redemption Widget */}
+                {loyaltyAccount && loyaltyAccount.points_balance >= 100 && !cart.loyalty && (
+                  <form onSubmit={handleApplyLoyalty} className="p-3 rounded-xl bg-[#FAF8F5] border border-brand-gold/30 space-y-2">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="font-semibold text-brand-charcoal flex items-center">
+                        <Crown className="w-3 h-3 text-brand-gold mr-1" />
+                        Redeem VIP Points
+                      </span>
+                      <span className="font-bold text-brand-emerald-800 font-mono">
+                        {loyaltyAccount.points_balance} pts (={formatNaira(loyaltyAccount.monetary_value)})
+                      </span>
+                    </div>
+                    <div className="flex space-x-2">
+                      <select
+                        value={pointsToRedeem}
+                        onChange={(e) => setPointsToRedeem(parseInt(e.target.value))}
+                        className="flex-1 text-xs rounded-lg border-gray-300 bg-white"
+                      >
+                        {[100, 200, 500, 1000, 2000].filter(p => p <= loyaltyAccount.points_balance).map((p) => (
+                          <option key={p} value={p}>
+                            {p} pts ({formatNaira((p / 100) * 1000)} off)
+                          </option>
+                        ))}
+                      </select>
+                      <Button
+                        type="submit"
+                        variant="gold"
+                        size="sm"
+                        disabled={applyingLoyalty}
+                        className="text-xs shrink-0 font-semibold"
+                      >
+                        {applyingLoyalty ? "..." : "Redeem"}
+                      </Button>
+                    </div>
+                  </form>
+                )}
 
                 <div className="space-y-2.5 pt-2">
                   <Button

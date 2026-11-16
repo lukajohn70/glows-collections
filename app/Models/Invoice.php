@@ -25,6 +25,7 @@ class Invoice extends Model
         'delivery_address',
         'currency',
         'subtotal',
+        'coupon_code',
         'delivery_fee',
         'discount_amount',
         'tax_amount',

@@ -34,6 +34,10 @@ Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
 Route::patch('/cart/{key}', [CartController::class, 'update'])->name('cart.update');
 Route::delete('/cart/{key}', [CartController::class, 'destroy'])->name('cart.destroy');
+Route::post('/cart/coupon', [CartController::class, 'applyCoupon'])->name('cart.coupon.apply');
+Route::delete('/cart/coupon', [CartController::class, 'removeCoupon'])->name('cart.coupon.remove');
+Route::post('/cart/loyalty', [CartController::class, 'applyLoyalty'])->name('cart.loyalty.apply');
+Route::delete('/cart/loyalty', [CartController::class, 'removeLoyalty'])->name('cart.loyalty.remove');
 
 // Checkout
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
@@ -61,6 +65,9 @@ Route::get('/shipping-policy', [InfoPageController::class, 'shippingPolicy'])->n
 Route::get('/returns-policy', [InfoPageController::class, 'returnsPolicy'])->name('pages.returns_policy');
 Route::get('/privacy-policy', [InfoPageController::class, 'privacyPolicy'])->name('pages.privacy_policy');
 Route::get('/terms-and-conditions', [InfoPageController::class, 'terms'])->name('pages.terms');
+
+// Public Health Check & Performance Telemetry
+Route::get('/health', \App\Http\Controllers\HealthCheckController::class)->name('health');
 
 // Paystack Online Payment Integration
 Route::get('/paystack/initialize/{invoiceUuid}', [PaystackController::class, 'initialize'])->name('paystack.initialize');
@@ -91,6 +98,10 @@ Route::middleware('auth')->group(function () {
     Route::match(['put', 'patch', 'post'], '/customer/measurements/{id}', [\App\Http\Controllers\Customer\CustomerMeasurementController::class, 'update'])->name('customer.measurements.update');
     Route::delete('/customer/measurements/{id}', [\App\Http\Controllers\Customer\CustomerMeasurementController::class, 'destroy'])->name('customer.measurements.destroy');
     Route::patch('/customer/measurements/{id}/default', [\App\Http\Controllers\Customer\CustomerMeasurementController::class, 'setDefault'])->name('customer.measurements.default');
+
+    // Customer Loyalty & VIP Sovereign Program
+    Route::get('/customer/loyalty', [\App\Http\Controllers\Customer\CustomerLoyaltyController::class, 'index'])->name('customer.loyalty.index');
+    Route::post('/customer/loyalty/referral', [\App\Http\Controllers\Customer\CustomerLoyaltyController::class, 'applyReferral'])->name('customer.loyalty.referral');
 });
 
 /*
@@ -148,6 +159,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Financial Reports & CSV Export
     Route::get('/reports/financial', [\App\Http\Controllers\Admin\FinancialReportController::class, 'index'])->name('reports.financial');
     Route::get('/reports/export-csv', [\App\Http\Controllers\Admin\FinancialReportController::class, 'exportCsv'])->name('reports.export_csv');
+
+    // Promotional Marketing & Coupon Engine
+    Route::get('/coupons', [\App\Http\Controllers\Admin\AdminCouponController::class, 'index'])->name('coupons.index');
+    Route::post('/coupons', [\App\Http\Controllers\Admin\AdminCouponController::class, 'store'])->name('coupons.store');
+    Route::patch('/coupons/{id}/toggle-status', [\App\Http\Controllers\Admin\AdminCouponController::class, 'toggleStatus'])->name('coupons.toggle_status');
+    Route::delete('/coupons/{id}', [\App\Http\Controllers\Admin\AdminCouponController::class, 'destroy'])->name('coupons.destroy');
 });
 
 require __DIR__.'/auth.php';

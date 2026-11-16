@@ -36,6 +36,16 @@ interface CheckoutProps {
   cart: {
     items: CartItem[];
     subtotal: number;
+    coupon?: {
+      code: string;
+      discount_amount: number;
+    } | null;
+    loyalty?: {
+      points: number;
+      discount_amount: number;
+    } | null;
+    total_discount?: number;
+    final_subtotal?: number;
     items_count: number;
   };
   zones: ShippingZone[];
@@ -46,6 +56,12 @@ interface CheckoutProps {
     sort_code: string;
     instructions: string;
   };
+  loyaltyAccount?: {
+    tier: string;
+    tier_label: string;
+    points_balance: number;
+    monetary_value: number;
+  } | null;
 }
 
 const NIGERIAN_STATES = [
@@ -80,7 +96,8 @@ export default function Checkout({ cart, zones, bankDetails }: CheckoutProps) {
   }, [data.delivery_state, zones]);
 
   const deliveryFee = currentZone ? parseFloat(currentZone.base_rate) : 5000.0;
-  const totalPayable = cart.subtotal + deliveryFee;
+  const discountAmount = cart.total_discount || 0;
+  const totalPayable = Math.max(0, cart.subtotal - discountAmount) + deliveryFee;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -385,6 +402,15 @@ export default function Checkout({ cart, zones, bankDetails }: CheckoutProps) {
                       {formatNaira(cart.subtotal)}
                     </span>
                   </div>
+
+                  {discountAmount > 0 && (
+                    <div className="flex justify-between text-emerald-700 bg-emerald-50/70 p-2 rounded-lg border border-emerald-200">
+                      <span>Applied Discounts ({cart.coupon ? `Coupon ${cart.coupon.code}` : "Rewards"})</span>
+                      <span className="font-bold">
+                        -{formatNaira(discountAmount)}
+                      </span>
+                    </div>
+                  )}
 
                   <div className="flex justify-between text-gray-600">
                     <div>

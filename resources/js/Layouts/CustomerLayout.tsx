@@ -11,6 +11,7 @@ import {
   Heart,
   ChevronRight,
   Scissors,
+  Crown,
 } from "lucide-react";
 
 interface CustomerLayoutProps {
@@ -29,6 +30,7 @@ export default function CustomerLayout({
     { name: "Order History", href: "/customer/orders", active: url.startsWith("/customer/orders"), icon: ShoppingBag },
     { name: "My Invoices & Receipts", href: "/customer/invoices", active: url.startsWith("/customer/invoices"), icon: FileText },
     { name: "My Measurements", href: "/customer/measurements", active: url.startsWith("/customer/measurements"), icon: Scissors },
+    { name: "VIP Loyalty & Rewards", href: "/customer/loyalty", active: url.startsWith("/customer/loyalty"), icon: Crown },
     { name: "Wishlist", href: "/wishlist", active: url === "/wishlist", icon: Heart },
     { name: "Profile Settings", href: "/profile", active: url === "/profile", icon: MapPin },
   ];

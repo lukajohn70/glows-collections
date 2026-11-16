@@ -17,6 +17,7 @@ import {
   Boxes,
   Tag,
   Sparkles,
+  Ticket,
 } from "lucide-react";
 
 interface AdminLayoutProps {
@@ -87,6 +88,12 @@ export default function AdminLayout({
       icon: Building,
       active: url.startsWith("/admin/bank-transfers"),
       badge: pendingTransfersCount > 0 ? pendingTransfersCount : undefined,
+    },
+    {
+      name: "Coupons & Discounts",
+      href: "/admin/coupons",
+      icon: Ticket,
+      active: url.startsWith("/admin/coupons"),
     },
     {
       name: "Financial Reports & CSV",
