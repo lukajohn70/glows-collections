@@ -4,7 +4,7 @@ import StorefrontLayout from "@/Layouts/StorefrontLayout";
 import { Button } from "@/Components/ui/button";
 import { formatNaira } from "@/lib/utils";
 import { useWishlist } from "@/Contexts/WishlistContext";
-import { Trash2, ShoppingBag, ArrowRight, ShieldCheck, Truck, ArrowLeft, Heart, MessageCircle } from "lucide-react";
+import { Trash2, ShoppingBag, ArrowRight, ShieldCheck, Truck, ArrowLeft, Heart, MessageCircle, Scissors } from "lucide-react";
 
 interface CartItem {
   key: string;
@@ -22,6 +22,9 @@ interface CartItem {
   max_stock: number;
   is_fabric: boolean;
   line_total: number;
+  is_bespoke?: boolean;
+  custom_measurements?: Record<string, any> | null;
+  custom_measurements_summary?: string;
 }
 
 interface CartProps {
@@ -42,6 +45,9 @@ export default function Cart({ cart }: CartProps) {
     cart.items.forEach((item, index) => {
       const details = [item.size, item.color].filter(Boolean).join(" / ");
       msg += `${index + 1}. *${item.name}* ${details ? `(${details})` : ""}\n`;
+      if (item.is_bespoke && item.custom_measurements_summary) {
+        msg += `   • Bespoke Fit: ${item.custom_measurements_summary}\n`;
+      }
       msg += `   • Qty: ${item.quantity}${item.is_fabric ? "m" : ""}\n`;
       msg += `   • Line Total: ₦${Number(item.line_total).toLocaleString()}\n\n`;
     });
@@ -51,20 +57,20 @@ export default function Cart({ cart }: CartProps) {
     return `https://wa.me/2348078043667?text=${encodeURIComponent(msg)}`;
   }, [cart]);
 
-  const handleUpdateQuantity = (variantId: number, qty: number) => {
+  const handleUpdateQuantity = (key: string, qty: number) => {
     if (qty <= 0) {
-      handleRemoveItem(variantId);
+      handleRemoveItem(key);
       return;
     }
     router.patch(
-      `/cart/${variantId}`,
+      `/cart/${key}`,
       { quantity: qty },
       { preserveScroll: true }
     );
   };
 
-  const handleRemoveItem = (variantId: number) => {
-    router.delete(`/cart/${variantId}`, { preserveScroll: true });
+  const handleRemoveItem = (key: string) => {
+    router.delete(`/cart/${key}`, { preserveScroll: true });
   };
 
   return (
@@ -117,6 +123,19 @@ export default function Cart({ cart }: CartProps) {
                           {item.size && <span className="font-medium mr-2">Size: {item.size}</span>}
                           {item.color && <span>Color: {item.color}</span>}
                         </div>
+                        {item.is_bespoke && (
+                          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-brand-gold/15 text-brand-gold-800 border border-brand-gold/30">
+                              <Scissors className="w-2.5 h-2.5 mr-1" />
+                              Bespoke Tailoring
+                            </span>
+                            {item.custom_measurements_summary && (
+                              <span className="text-[11px] text-gray-500 font-mono" title={item.custom_measurements_summary}>
+                                {item.custom_measurements_summary}
+                              </span>
+                            )}
+                          </div>
+                        )}
                         <div className="text-xs text-brand-emerald-800 font-semibold pt-1">
                           {formatNaira(item.unit_price)} {item.is_fabric && <span className="font-normal text-gray-400">/ metre</span>}
                         </div>
@@ -135,7 +154,7 @@ export default function Cart({ cart }: CartProps) {
                           value={item.quantity}
                           onChange={(e) =>
                             handleUpdateQuantity(
-                              item.variant_id,
+                              item.key,
                               parseFloat(e.target.value) || 1
                             )
                           }
@@ -162,7 +181,7 @@ export default function Cart({ cart }: CartProps) {
                               base_price: item.unit_price,
                               primary_image: item.image,
                             });
-                            handleRemoveItem(item.variant_id);
+                            handleRemoveItem(item.key);
                           }}
                           className="text-gray-400 hover:text-rose-500 transition p-1"
                           title="Move to Wishlist"
@@ -171,7 +190,7 @@ export default function Cart({ cart }: CartProps) {
                           <Heart className="w-4 h-4" />
                         </button>
                         <button
-                          onClick={() => handleRemoveItem(item.variant_id)}
+                          onClick={() => handleRemoveItem(item.key)}
                           className="text-gray-400 hover:text-rose-600 transition p-1"
                           aria-label="Remove item"
                           title="Remove item"

@@ -12,12 +12,14 @@ import {
   FileText,
   MapPin,
   ExternalLink,
+  Scissors,
 } from "lucide-react";
 
 interface OrderItem {
   id: number;
   product_name_snapshot: string;
   variant_details_snapshot: string | null;
+  custom_measurements?: Record<string, any> | null;
   sku_snapshot: string;
   quantity: string;
   unit_price: string;
@@ -238,6 +240,14 @@ export default function OrderDetail({ order }: OrderDetailProps) {
                     <div className="text-[11px] text-gray-400">
                       {item.variant_details_snapshot || item.sku_snapshot}
                     </div>
+                    {item.custom_measurements && (
+                      <div className="mt-1 flex items-center">
+                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-brand-gold/15 text-brand-gold-800 border border-brand-gold/30">
+                          <Scissors className="w-2.5 h-2.5 mr-1" />
+                          Bespoke Atelier Fit
+                        </span>
+                      </div>
+                    )}
                     <div className="text-gray-500 pt-0.5">
                       {item.quantity} x {formatNaira(item.unit_price)}
                     </div>

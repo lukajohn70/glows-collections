@@ -83,7 +83,7 @@ class CatalogueController extends Controller
     /**
      * Display the specified product detail page.
      */
-    public function show(string $slug): Response
+    public function show(Request $request, string $slug): Response
     {
         $product = Product::with(['category', 'collection', 'activeVariants'])
             ->where('slug', $slug)
@@ -100,9 +100,14 @@ class CatalogueController extends Controller
             ->take(4)
             ->get();
 
+        $savedMeasurements = $request->user()
+            ? $request->user()->measurements()->orderByDesc('is_default')->latest()->get()
+            : [];
+
         return Inertia::render('Storefront/ProductDetail', [
             'product' => $product,
             'relatedProducts' => $relatedProducts,
+            'savedMeasurements' => $savedMeasurements,
         ]);
     }
 }

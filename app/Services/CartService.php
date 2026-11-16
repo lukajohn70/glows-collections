@@ -31,8 +31,29 @@ class CartService
             $subtotal += $lineTotal;
             $totalItemsCount += ($variant->product->division === 'fabrics' ? 1 : (int) $quantity);
 
+            $customMeasurements = $cartItem['custom_measurements'] ?? null;
+            $isBespoke = !empty($customMeasurements) && is_array($customMeasurements);
+            $summary = '';
+
+            if ($isBespoke) {
+                $u = ($customMeasurements['unit'] ?? 'inches') === 'cm' ? 'cm' : 'in';
+                $parts = [];
+                if (!empty($customMeasurements['profile_name'])) $parts[] = $customMeasurements['profile_name'];
+                if (!empty($customMeasurements['bust_chest'])) $parts[] = "Bust/Chest: " . (float)$customMeasurements['bust_chest'] . $u;
+                if (!empty($customMeasurements['waist'])) $parts[] = "Waist: " . (float)$customMeasurements['waist'] . $u;
+                if (!empty($customMeasurements['hips'])) $parts[] = "Hips: " . (float)$customMeasurements['hips'] . $u;
+                if (!empty($customMeasurements['shoulder_width'])) $parts[] = "Shoulder: " . (float)$customMeasurements['shoulder_width'] . $u;
+                if (!empty($customMeasurements['sleeve_length'])) $parts[] = "Sleeve: " . (float)$customMeasurements['sleeve_length'] . $u;
+                if (!empty($customMeasurements['shirt_kaftan_length'])) $parts[] = "Length: " . (float)$customMeasurements['shirt_kaftan_length'] . $u;
+                if (!empty($customMeasurements['trouser_length'])) $parts[] = "Trouser: " . (float)$customMeasurements['trouser_length'] . $u;
+                if (!empty($customMeasurements['agbada_span'])) $parts[] = "Agbada Span: " . (float)$customMeasurements['agbada_span'] . $u;
+                if (!empty($customMeasurements['head_circumference'])) $parts[] = "Head Circ: " . (float)$customMeasurements['head_circumference'] . $u;
+                if (!empty($customMeasurements['additional_notes'])) $parts[] = "Note: " . $customMeasurements['additional_notes'];
+                $summary = implode(' | ', $parts);
+            }
+
             $items[] = [
-                'key' => $key,
+                'key' => (string) $key,
                 'variant_id' => $variant->id,
                 'product_id' => $variant->product->id,
                 'name' => $variant->product->name,
@@ -47,6 +68,9 @@ class CartService
                 'max_stock' => (float) $variant->stock_quantity,
                 'is_fabric' => $variant->product->division === 'fabrics',
                 'line_total' => $lineTotal,
+                'is_bespoke' => $isBespoke,
+                'custom_measurements' => $customMeasurements,
+                'custom_measurements_summary' => $summary,
             ];
         }
 
@@ -58,9 +82,9 @@ class CartService
     }
 
     /**
-     * Add a variant to the cart.
+     * Add a variant to the cart, optionally with custom bespoke measurements.
      */
-    public function addItem(int $variantId, float $quantity): array
+    public function addItem(int $variantId, float $quantity, ?array $customMeasurements = null): array
     {
         $variant = ProductVariant::with('product')->findOrFail($variantId);
 
@@ -71,7 +95,16 @@ class CartService
         }
 
         $cart = Session::get(self::SESSION_KEY, []);
-        $key = (string) $variantId;
+
+        $cleanMeasurements = null;
+        if ($customMeasurements && is_array($customMeasurements)) {
+            $cleanMeasurements = array_filter($customMeasurements, fn($v) => !is_null($v) && $v !== '');
+        }
+
+        $isBespoke = !empty($cleanMeasurements);
+        $key = $isBespoke
+            ? "{$variantId}-bespoke-" . substr(md5(json_encode($cleanMeasurements)), 0, 8)
+            : (string) $variantId;
 
         $currentQty = isset($cart[$key]) ? (float) $cart[$key]['quantity'] : 0.00;
         $newQty = $currentQty + $quantity;
@@ -83,6 +116,7 @@ class CartService
         $cart[$key] = [
             'variant_id' => $variantId,
             'quantity' => $newQty,
+            'custom_measurements' => $cleanMeasurements ?: null,
         ];
 
         Session::put(self::SESSION_KEY, $cart);
@@ -91,22 +125,20 @@ class CartService
     }
 
     /**
-     * Update an item's quantity in the cart.
+     * Update an item's quantity in the cart by key.
      */
-    public function updateQuantity(int $variantId, float $quantity): array
+    public function updateQuantity(string|int $key, float $quantity): array
     {
         $cart = Session::get(self::SESSION_KEY, []);
-        $key = (string) $variantId;
+        $key = (string) $key;
 
         if ($quantity <= 0) {
             unset($cart[$key]);
-        } else {
+        } elseif (isset($cart[$key])) {
+            $variantId = $cart[$key]['variant_id'];
             $variant = ProductVariant::findOrFail($variantId);
             $maxStock = (float) $variant->stock_quantity;
-            $cart[$key] = [
-                'variant_id' => $variantId,
-                'quantity' => min($quantity, $maxStock),
-            ];
+            $cart[$key]['quantity'] = min($quantity, $maxStock);
         }
 
         Session::put(self::SESSION_KEY, $cart);
@@ -115,12 +147,12 @@ class CartService
     }
 
     /**
-     * Remove an item from the cart.
+     * Remove an item from the cart by key.
      */
-    public function removeItem(int $variantId): array
+    public function removeItem(string|int $key): array
     {
         $cart = Session::get(self::SESSION_KEY, []);
-        $key = (string) $variantId;
+        $key = (string) $key;
 
         if (isset($cart[$key])) {
             unset($cart[$key]);

@@ -16,6 +16,7 @@ class OrderItem extends Model
         'product_variant_id',
         'product_name_snapshot',
         'variant_details_snapshot',
+        'custom_measurements',
         'sku_snapshot',
         'unit_price',
         'quantity',
@@ -26,6 +27,7 @@ class OrderItem extends Model
         'unit_price' => 'decimal:2',
         'quantity' => 'decimal:2',
         'line_total' => 'decimal:2',
+        'custom_measurements' => 'array',
     ];
 
     public function order(): BelongsTo

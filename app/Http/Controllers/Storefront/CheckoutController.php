@@ -132,12 +132,18 @@ class CheckoutController extends Controller
             foreach ($cart['items'] as $item) {
                 $variant = ProductVariant::find($item['variant_id']);
 
+                $variantDetailsSnapshot = trim(($variant->size ?? '') . ' ' . ($variant->color ?? ''));
+                if (!empty($item['custom_measurements_summary'])) {
+                    $variantDetailsSnapshot = ($variantDetailsSnapshot ? $variantDetailsSnapshot . ' ' : '') . '[Bespoke: ' . $item['custom_measurements_summary'] . ']';
+                }
+
                 OrderItem::create([
                     'order_id' => $order->id,
                     'product_id' => $item['product_id'],
                     'product_variant_id' => $variant->id,
                     'product_name_snapshot' => $item['name'],
-                    'variant_details_snapshot' => trim(($variant->size ?? '') . ' ' . ($variant->color ?? '')),
+                    'variant_details_snapshot' => $variantDetailsSnapshot,
+                    'custom_measurements' => $item['custom_measurements'] ?? null,
                     'sku_snapshot' => $variant->sku,
                     'unit_price' => $item['unit_price'],
                     'quantity' => $item['quantity'],
@@ -194,11 +200,16 @@ class CheckoutController extends Controller
 
             // 7. Snapshot Invoice Items
             foreach ($cart['items'] as $item) {
+                $descSnapshot = $item['name'] . ' (' . trim(($item['size'] ?? '') . ' ' . ($item['color'] ?? '')) . ')';
+                if (!empty($item['custom_measurements_summary'])) {
+                    $descSnapshot .= ' [Bespoke: ' . $item['custom_measurements_summary'] . ']';
+                }
+
                 InvoiceItem::create([
                     'invoice_id' => $invoice->id,
                     'product_id' => $item['product_id'],
                     'variant_id' => $item['variant_id'],
-                    'description_snapshot' => $item['name'] . ' (' . trim(($item['size'] ?? '') . ' ' . ($item['color'] ?? '')) . ')',
+                    'description_snapshot' => $descSnapshot,
                     'sku_snapshot' => $item['sku'],
                     'quantity' => $item['quantity'],
                     'unit_price' => $item['unit_price'],

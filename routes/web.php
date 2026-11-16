@@ -32,8 +32,8 @@ Route::get('/shop/products/{slug}', [CatalogueController::class, 'show'])->name(
 // Shopping Cart
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
-Route::patch('/cart/{variantId}', [CartController::class, 'update'])->name('cart.update');
-Route::delete('/cart/{variantId}', [CartController::class, 'destroy'])->name('cart.destroy');
+Route::patch('/cart/{key}', [CartController::class, 'update'])->name('cart.update');
+Route::delete('/cart/{key}', [CartController::class, 'destroy'])->name('cart.destroy');
 
 // Checkout
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
@@ -84,6 +84,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Customer Atelier Measurements
+    Route::get('/customer/measurements', [\App\Http\Controllers\Customer\CustomerMeasurementController::class, 'index'])->name('customer.measurements.index');
+    Route::post('/customer/measurements', [\App\Http\Controllers\Customer\CustomerMeasurementController::class, 'store'])->name('customer.measurements.store');
+    Route::match(['put', 'patch', 'post'], '/customer/measurements/{id}', [\App\Http\Controllers\Customer\CustomerMeasurementController::class, 'update'])->name('customer.measurements.update');
+    Route::delete('/customer/measurements/{id}', [\App\Http\Controllers\Customer\CustomerMeasurementController::class, 'destroy'])->name('customer.measurements.destroy');
+    Route::patch('/customer/measurements/{id}/default', [\App\Http\Controllers\Customer\CustomerMeasurementController::class, 'setDefault'])->name('customer.measurements.default');
 });
 
 /*

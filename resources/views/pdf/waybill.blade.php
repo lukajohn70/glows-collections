@@ -315,6 +315,29 @@
                             @if($item->variant_details_snapshot)
                                 <div class="td-sub">{{ $item->variant_details_snapshot }}</div>
                             @endif
+                            @if(!empty($item->custom_measurements))
+                                @php
+                                    $m = $item->custom_measurements;
+                                    $u = ($m['unit'] ?? 'inches') === 'cm' ? 'cm' : 'in';
+                                    $details = [];
+                                    if (!empty($m['profile_name'])) $details[] = "Profile: " . $m['profile_name'];
+                                    if (!empty($m['bust_chest'])) $details[] = "Chest/Bust: " . (float)$m['bust_chest'] . $u;
+                                    if (!empty($m['waist'])) $details[] = "Waist: " . (float)$m['waist'] . $u;
+                                    if (!empty($m['hips'])) $details[] = "Hips: " . (float)$m['hips'] . $u;
+                                    if (!empty($m['shoulder_width'])) $details[] = "Shoulder: " . (float)$m['shoulder_width'] . $u;
+                                    if (!empty($m['sleeve_length'])) $details[] = "Sleeve: " . (float)$m['sleeve_length'] . $u;
+                                    if (!empty($m['shirt_kaftan_length'])) $details[] = "Length: " . (float)$m['shirt_kaftan_length'] . $u;
+                                    if (!empty($m['trouser_length'])) $details[] = "Trouser: " . (float)$m['trouser_length'] . $u;
+                                    if (!empty($m['agbada_span'])) $details[] = "Agbada Span: " . (float)$m['agbada_span'] . $u;
+                                    if (!empty($m['head_circumference'])) $details[] = "Head: " . (float)$m['head_circumference'] . $u;
+                                    if (!empty($m['additional_notes'])) $details[] = "Note: " . $m['additional_notes'];
+                                @endphp
+                                @if(count($details) > 0)
+                                    <div style="margin-top: 3px; font-size: 6.8pt; color: #85580F; background: #FFF9EE; border: 1px solid #F6E5BF; padding: 2px 4px; border-radius: 3px; line-height: 1.25;">
+                                        <strong>Bespoke Specs:</strong> {{ implode(' | ', $details) }}
+                                    </div>
+                                @endif
+                            @endif
                         </td>
                         <td style="text-align: right; font-weight: bold; font-family: monospace;">
                             {{ (float) $item->quantity }}

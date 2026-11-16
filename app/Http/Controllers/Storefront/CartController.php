@@ -35,10 +35,15 @@ class CartController extends Controller
         $validated = $request->validate([
             'variant_id' => 'required|exists:product_variants,id',
             'quantity' => 'required|numeric|min:0.1',
+            'custom_measurements' => 'nullable|array',
         ]);
 
         try {
-            $this->cartService->addItem((int) $validated['variant_id'], (float) $validated['quantity']);
+            $this->cartService->addItem(
+                (int) $validated['variant_id'],
+                (float) $validated['quantity'],
+                $validated['custom_measurements'] ?? null
+            );
             return back()->with('success', 'Item successfully added to your shopping bag.');
         } catch (\Exception $e) {
             return back()->withErrors(['cart' => $e->getMessage()]);
@@ -48,13 +53,13 @@ class CartController extends Controller
     /**
      * Update the quantity of a cart item.
      */
-    public function update(Request $request, int $variantId): RedirectResponse
+    public function update(Request $request, string $key): RedirectResponse
     {
         $validated = $request->validate([
             'quantity' => 'required|numeric|min:0',
         ]);
 
-        $this->cartService->updateQuantity($variantId, (float) $validated['quantity']);
+        $this->cartService->updateQuantity($key, (float) $validated['quantity']);
 
         return back()->with('success', 'Bag updated.');
     }
@@ -62,9 +67,9 @@ class CartController extends Controller
     /**
      * Remove an item from the cart.
      */
-    public function destroy(int $variantId): RedirectResponse
+    public function destroy(string $key): RedirectResponse
     {
-        $this->cartService->removeItem($variantId);
+        $this->cartService->removeItem($key);
 
         return back()->with('success', 'Item removed from bag.');
     }
