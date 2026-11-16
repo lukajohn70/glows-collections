@@ -320,16 +320,6 @@ export default function Shop({ products, categories, collections = [], filters }
                 </ul>
               </div>
             )}
-
-            {/* Nationwide Delivery Note */}
-            <div className="p-4 bg-brand-cream rounded-lg border border-brand-gold/30 text-xs space-y-1">
-              <span className="font-semibold text-brand-emerald-800 uppercase tracking-wider text-[10px]">
-                Guaranteed Fulfilment
-              </span>
-              <p className="text-gray-600 text-[11px] leading-relaxed">
-                Dispatching from Lagos across Nigeria. Bank transfer verification and Paystack checkout available.
-              </p>
-            </div>
           </aside>
 
           {/* Products Grid */}
