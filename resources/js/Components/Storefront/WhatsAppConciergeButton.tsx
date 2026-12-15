@@ -59,24 +59,30 @@ export default function WhatsAppConciergeButton() {
         </div>
       )}
 
-      {/* Main Floating Trigger Button */}
+      {/* Main Floating Trigger Button (restrained palette so primary Hero CTAs lead attention) */}
       <div className="flex items-center space-x-2">
         {!isOpen && (
-          <span className="hidden sm:inline-block bg-white text-brand-charcoal text-[11px] font-semibold py-1 px-3 rounded-full shadow-lg border border-gray-200">
-            Chat with Kaduna Atelier
+          <span className="hidden lg:inline-block bg-white/95 backdrop-blur-sm text-brand-charcoal text-[11px] font-medium py-1 px-2.5 rounded-full shadow-sm border border-gray-200/80">
+            Stylist Chat
           </span>
         )}
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
           aria-expanded={isOpen}
-          className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#15803D] hover:bg-[#166534] text-white flex items-center justify-center shadow-2xl transition-transform duration-150 ease-ease-out-expo hover:scale-105 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200"
+          className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-brand-charcoal hover:bg-brand-charcoal/90 text-brand-gold border border-brand-gold/45 flex items-center justify-center shadow-lg transition-transform duration-150 ease-ease-out-expo hover:scale-105 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
           aria-label="WhatsApp Concierge"
         >
           {isOpen ? (
-            <X className="w-6 h-6" />
+            <X className="w-5 h-5 text-white" />
           ) : (
-            <MessageCircle className="w-6 h-6 sm:w-7 sm:h-7" />
+            <>
+              <MessageCircle className="w-5 h-5" />
+              <span
+                aria-hidden="true"
+                className="absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"
+              />
+            </>
           )}
         </button>
       </div>

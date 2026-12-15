@@ -42,8 +42,7 @@ const CHAPTERS: ChapterSpec[] = [
     depthMetric: "CROWN ELEVATION • +68mm",
     ctaLabel: "Shop Headwear Accents",
     ctaHref: "/shop?category=headwear",
-    fallbackImage:
-      "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=900&q=85",
+    fallbackImage: "/images/catalogue/auto-gele-emerald.jpg",
   },
   {
     id: "textiles",
@@ -56,8 +55,7 @@ const CHAPTERS: ChapterSpec[] = [
     depthMetric: "WEAVE DENSITY • 100% RAW SILK",
     ctaLabel: "Shop Fabrics by Metre",
     ctaHref: "/shop?division=fabrics",
-    fallbackImage:
-      "https://images.unsplash.com/photo-1607083206869-4c7672e72a8a?auto=format&fit=crop&w=900&q=85",
+    fallbackImage: "/images/catalogue/fabric-raw-silk-brocade.jpg",
   },
   {
     id: "tailoring",
@@ -70,8 +68,7 @@ const CHAPTERS: ChapterSpec[] = [
     depthMetric: "FINISH • ATELIER VERIFIED",
     ctaLabel: "Explore Full Store",
     ctaHref: "/shop",
-    fallbackImage:
-      "https://images.unsplash.com/photo-1617127365659-c47fa864d8bc?auto=format&fit=crop&w=900&q=85",
+    fallbackImage: "/images/catalogue/senator-kaftan-emerald.jpg",
   },
 ];
 
@@ -330,7 +327,7 @@ export default function Atelier3DShowcase({ products = [] }: Atelier3DShowcasePr
       ref={containerRef}
       aria-label="Interactive 3D Scroll Atelier Runway"
       className={`relative bg-[#0B1411] text-white ${
-        reducedMotion ? "py-16" : "h-[260vh]"
+        reducedMotion ? "py-16" : "h-[175vh]"
       }`}
       style={{ overflowX: "clip" }}
     >
@@ -338,7 +335,7 @@ export default function Atelier3DShowcase({ products = [] }: Atelier3DShowcasePr
         className={`${
           reducedMotion
             ? "relative"
-            : "sticky top-16 h-[calc(100dvh-4rem)] min-h-[580px] max-h-[860px]"
+            : "sticky top-16 h-[calc(100dvh-4rem)] min-h-[540px] max-h-[760px]"
         } flex items-center overflow-hidden`}
       >
         {/* Ambient Studio Lighting */}
@@ -499,12 +496,12 @@ export default function Atelier3DShowcase({ products = [] }: Atelier3DShowcasePr
                       <img
                         src={chapterImages[idx]}
                         alt={item.title}
-                        loading="lazy"
+                        loading="eager"
                         decoding="async"
                         onError={(e) => {
                           e.currentTarget.src = "/images/icon-sm.png";
                         }}
-                        className="w-full h-full object-cover object-center pointer-events-none"
+                        className="w-full h-full object-cover object-top pointer-events-none"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent p-5 flex flex-col justify-between">
                         <div className="flex items-center justify-between text-[10px] uppercase tracking-widest font-mono text-brand-gold-300">

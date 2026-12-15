@@ -10,12 +10,13 @@ import { useWishlist } from "@/Contexts/WishlistContext";
 import {
   ArrowRight,
   Sparkles,
-  Scissors,
   Crown,
   Heart,
   ShoppingBag,
   Star,
   CheckCircle2,
+  Truck,
+  ShieldCheck,
 } from "lucide-react";
 
 interface ProductCardProps {
@@ -65,7 +66,7 @@ const mockFeaturedProducts: ProductCardProps[] = [
     category: "Traditional Wear",
     division: "Men's Fashion",
     price: 65000,
-    image: "https://images.unsplash.com/photo-1617127365659-c47fa864d8bc?auto=format&fit=crop&w=800&q=80",
+    image: "/images/catalogue/senator-kaftan-emerald.jpg",
     tag: "Best Seller",
   },
   {
@@ -74,7 +75,7 @@ const mockFeaturedProducts: ProductCardProps[] = [
     category: "Pleated Skirts",
     division: "Women's Fashion",
     price: 38500,
-    image: "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=800&q=80",
+    image: "/images/catalogue/pleated-skirt-champagne.jpg",
     tag: "Popular",
   },
   {
@@ -83,7 +84,7 @@ const mockFeaturedProducts: ProductCardProps[] = [
     category: "Headwear",
     division: "Women's Fashion",
     price: 45000,
-    image: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=800&q=80",
+    image: "/images/catalogue/auto-gele-emerald.jpg",
     tag: "Exclusive",
   },
   {
@@ -92,26 +93,26 @@ const mockFeaturedProducts: ProductCardProps[] = [
     category: "Fabrics & Textiles",
     division: "Fabrics",
     price: 18000,
-    image: "https://images.unsplash.com/photo-1607083206869-4c7672e72a8a?auto=format&fit=crop&w=800&q=80",
+    image: "/images/catalogue/fabric-raw-silk-brocade.jpg",
     isFabric: true,
-    tag: "Fabric by Metre",
+    tag: "0.25m Cuts",
   },
   {
     id: 5,
-    name: "Sculpted Rose Crown Fascinator",
+    name: "Champagne Blush Sculpted Fascinator",
     category: "Fascinator Caps",
     division: "Women's Fashion",
-    price: 32000,
-    image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
+    price: 55000,
+    image: "/images/catalogue/fascinator-blush-gold.jpg",
     tag: "New Arrival",
   },
   {
     id: 6,
-    name: "Monochrome Tailored Double-Breasted Suit",
+    name: "Royal Kaduna 3-Piece Agbada Ensemble",
     category: "Suits & Tailoring",
     division: "Men's Fashion",
-    price: 120000,
-    image: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80",
+    price: 145000,
+    image: "/images/catalogue/agbada-royal-ivory.jpg",
     tag: "Luxury RTW",
   },
 ];
@@ -133,8 +134,7 @@ export default function Welcome({
           division: p.division,
           price: Number(p.sale_price || p.base_price),
           image:
-            p.primary_image ||
-            "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=800&q=80",
+            p.primary_image || "/images/catalogue/velvet-gown-emerald.jpg",
           tag: p.product_type || "Signature",
           isFabric: p.division === "fabrics",
         }))
@@ -148,14 +148,14 @@ export default function Welcome({
         {/* Background Decorative Pattern */}
         <div className="absolute inset-0 opacity-15 pointer-events-none bg-[radial-gradient(#C5A059_1px,transparent_1px)] [background-size:24px_24px]" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* Left Copy */}
             <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
               <div className="inline-flex items-center space-x-2 bg-white/10 px-4 py-1.5 rounded-full border border-brand-gold/30 backdrop-blur-sm">
                 <Crown className="w-4 h-4 text-brand-gold" />
                 <span className="text-xs tracking-widest uppercase font-medium text-brand-gold-300">
-                  New Season Collection 2026
+                  New Season Collection 2026 &bull; Express Event Dispatch
                 </span>
               </div>
 
@@ -167,20 +167,20 @@ export default function Welcome({
               </h1>
 
               <p className="text-gray-300 text-sm sm:text-base max-w-xl mx-auto lg:mx-0 font-light leading-relaxed">
-                Discover Nigeria’s finest bespoke ready-to-wear silhouettes,
-                architectural auto-gele caps, handcrafted fascinators, and
-                luxurious fabrics sold with precision.
+                Shop bespoke ready-to-wear Senator suits, accordion pleated skirts,
+                sculpted auto-gele crowns, fascinators, and decimal-cut Italian silks —
+                tailored and dispatched nationwide from Kaduna.
               </p>
 
-              <div className="pt-4 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+              <div className="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
                 <Button
                   asChild
                   variant="gold"
                   size="lg"
-                  className="w-full sm:w-auto uppercase tracking-wider text-xs"
+                  className="w-full sm:w-auto px-8 py-6 uppercase tracking-wider text-xs sm:text-sm font-bold shadow-xl"
                 >
                   <Link href="/shop">
-                    <span>Explore Store</span>
+                    <span>Shop Collection</span>
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </Link>
                 </Button>
@@ -189,46 +189,39 @@ export default function Welcome({
                   asChild
                   variant="outline"
                   size="lg"
-                  className="w-full sm:w-auto border-white text-white hover:bg-white hover:text-brand-charcoal uppercase tracking-wider text-xs"
+                  className="w-full sm:w-auto border-white/40 text-white hover:bg-white hover:text-brand-charcoal uppercase tracking-wider text-xs"
                 >
                   <Link href="/shop?division=ready-to-wear">
                     Ready-to-Wear
                   </Link>
                 </Button>
-
-                <a
-                  href="#atelier-3d-runway"
-                  className="text-xs uppercase tracking-wider text-brand-gold-300 hover:text-white transition-colors inline-flex items-center gap-1.5 py-2"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-brand-gold" />
-                  <span>Preview 3D Runway</span>
-                </a>
               </div>
 
-              {/* Trust Badges */}
-              <div className="pt-8 border-t border-white/15 grid grid-cols-3 gap-4 text-center lg:text-left">
+              {/* Trust Badges with Concrete Client Rating, Delivery Rate & Return Guarantee */}
+              <div className="pt-7 border-t border-white/15 grid grid-cols-3 gap-4 text-center lg:text-left">
                 <div>
-                  <p className="text-xl sm:text-2xl font-serif text-brand-gold font-bold tabular-nums">
-                    100%
+                  <p className="text-xl sm:text-2xl font-serif text-brand-gold font-bold tabular-nums flex items-center justify-center lg:justify-start gap-1">
+                    <span>4.9/5</span>
+                    <Star className="w-4 h-4 fill-brand-gold text-brand-gold shrink-0" />
                   </p>
                   <p className="text-[11px] text-gray-300 uppercase tracking-wider">
-                    Authentic Fabrics
+                    Verified Client Fit
                   </p>
                 </div>
                 <div>
                   <p className="text-xl sm:text-2xl font-serif text-brand-gold font-bold tabular-nums">
-                    36
+                    ₦2,500+
                   </p>
                   <p className="text-[11px] text-gray-300 uppercase tracking-wider">
-                    States Delivery
+                    36-State Delivery
                   </p>
                 </div>
                 <div>
-                  <p className="text-xl sm:text-2xl font-serif text-brand-gold font-bold">
-                    Bespoke
+                  <p className="text-xl sm:text-2xl font-serif text-brand-gold font-bold tabular-nums">
+                    7-Day
                   </p>
                   <p className="text-[11px] text-gray-300 uppercase tracking-wider">
-                    Assisted Invoices
+                    Easy Exchanges
                   </p>
                 </div>
               </div>
@@ -241,9 +234,9 @@ export default function Welcome({
                 <div className="absolute -inset-4 bg-brand-emerald-500/20 rounded-2xl transform rotate-2 blur-sm" />
                 <div className="relative rounded-2xl overflow-hidden shadow-2xl border-2 border-brand-gold/40">
                   <img
-                    src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1000&q=80"
-                    alt="Glows Collections Luxury Editorial"
-                    width={1000}
+                    src="/images/catalogue/hero-editorial.jpg"
+                    alt="Glows Collections Royal Emerald Auto-Gele and Silk Couture Editorial"
+                    width={900}
                     height={1200}
                     fetchPriority="high"
                     loading="eager"
@@ -251,18 +244,18 @@ export default function Welcome({
                     onError={(e) => {
                       e.currentTarget.src = "/images/icon-sm.png";
                     }}
-                    className="w-full h-[460px] object-cover object-center"
+                    className="w-full h-[440px] object-cover object-top"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-6">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end justify-between p-6 gap-4">
                     <div className="space-y-1">
                       <span className="text-[10px] uppercase tracking-widest text-brand-gold-300 font-semibold">
-                        Editorial Feature
+                        Kaduna Couture Editorial
                       </span>
                       <h2 className="text-xl font-serif text-white font-medium">
-                        The Heritage & Modernity Capsule
+                        The Heritage &amp; Modernity Capsule
                       </h2>
                       <p className="text-xs text-gray-300">
-                        Bridging African royalty with contemporary luxury tailoring.
+                        From ₦18,000/m silk cuts to bespoke occasion outfits.
                       </p>
                     </div>
                   </div>
@@ -273,44 +266,49 @@ export default function Welcome({
         </div>
       </section>
 
-      {/* 3D Scroll Atelier Runway Showcase */}
-      <Atelier3DShowcase products={displayProducts} />
-
-      {/* Product Divisions Grid */}
-      <section className="py-16 bg-brand-cream/60">
+      {/* Product Divisions Grid (Positioned directly below Hero for immediate navigation) */}
+      <section className="py-14 bg-brand-cream/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="text-xs uppercase tracking-[0.25em] text-brand-emerald-600 font-semibold">
-              Curated Department
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-serif text-brand-charcoal mt-2">
-              Explore Our Signature Divisions
-            </h2>
-            <div className="w-16 h-0.5 bg-brand-gold mx-auto mt-4" />
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div>
+              <span className="text-xs uppercase tracking-[0.25em] text-brand-emerald-700 font-semibold">
+                Curated Departments
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-serif text-brand-charcoal mt-1">
+                Explore Our Signature Divisions
+              </h2>
+            </div>
+            <a
+              href="#atelier-3d-runway"
+              className="text-xs uppercase font-semibold tracking-wider text-brand-emerald-800 hover:text-brand-gold transition inline-flex items-center gap-1.5"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-brand-gold" />
+              <span>Preview 3D Atelier Runway</span>
+            </a>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* Division 1: Men's */}
             <Link
               href="/shop?division=men"
-              className="group relative h-96 rounded-xl overflow-hidden shadow-md"
+              className="group relative h-80 rounded-xl overflow-hidden shadow-md"
             >
               <img
-                src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80"
-                alt="Men's Fashion"
-                loading="lazy"
+                src="/images/catalogue/senator-kaftan-emerald.jpg"
+                alt="Embroidered Senator Suits and Men's Kaftans"
+                loading="eager"
                 decoding="async"
-                className="w-full h-full object-cover transition-transform duration-[250ms] ease-ease-out-expo group-hover:scale-105"
+                className="w-full h-full object-cover object-top transition-transform duration-[250ms] ease-ease-out-expo group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent flex flex-col justify-end p-6">
                 <span className="text-xs text-brand-gold-300 uppercase tracking-widest font-semibold">
-                  Tailored & Traditional
+                  Tailored &amp; Traditional
                 </span>
                 <h3 className="text-2xl font-serif text-white mt-1">
                   Men's Fashion
                 </h3>
-                <span className="text-xs text-white/80 mt-2 flex items-center group-hover:text-brand-gold transition">
-                  Shop Senator Suits & Shirts <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                <span className="text-xs text-white/90 mt-2 flex items-center group-hover:text-brand-gold transition">
+                  Shop Senator Suits &amp; Agbada <ArrowRight className="w-3.5 h-3.5 ml-1" />
                 </span>
               </div>
             </Link>
@@ -318,24 +316,24 @@ export default function Welcome({
             {/* Division 2: Women's & Ready-to-Wear */}
             <Link
               href="/shop?division=women"
-              className="group relative h-96 rounded-xl overflow-hidden shadow-md"
+              className="group relative h-80 rounded-xl overflow-hidden shadow-md"
             >
               <img
-                src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80"
-                alt="Women's Fashion"
-                loading="lazy"
+                src="/images/catalogue/velvet-gown-emerald.jpg"
+                alt="Women's Occasion Dresses and Ready-to-Wear"
+                loading="eager"
                 decoding="async"
-                className="w-full h-full object-cover transition-transform duration-[250ms] ease-ease-out-expo group-hover:scale-105"
+                className="w-full h-full object-cover object-top transition-transform duration-[250ms] ease-ease-out-expo group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent flex flex-col justify-end p-6">
                 <span className="text-xs text-brand-gold-300 uppercase tracking-widest font-semibold">
-                  Occasion & Ready-to-Wear
+                  Occasion &amp; Ready-to-Wear
                 </span>
                 <h3 className="text-2xl font-serif text-white mt-1">
                   Women's Fashion
                 </h3>
-                <span className="text-xs text-white/80 mt-2 flex items-center group-hover:text-brand-gold transition">
-                  Shop Dresses & Outfits <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                <span className="text-xs text-white/90 mt-2 flex items-center group-hover:text-brand-gold transition">
+                  Shop Gowns &amp; Boubous <ArrowRight className="w-3.5 h-3.5 ml-1" />
                 </span>
               </div>
             </Link>
@@ -343,22 +341,24 @@ export default function Welcome({
             {/* Division 3: Pleated Skirts & Fabrics */}
             <Link
               href="/shop?category=pleated-skirts"
-              className="group relative h-96 rounded-xl overflow-hidden shadow-md"
+              className="group relative h-80 rounded-xl overflow-hidden shadow-md"
             >
               <img
-                src="https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=800&q=80"
-                alt="Pleated Skirts & Fabrics"
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                src="/images/catalogue/fabric-raw-silk-brocade.jpg"
+                alt="Precision Cut Raw Silks and Accordion Pleated Skirts"
+                loading="eager"
+                decoding="async"
+                className="w-full h-full object-cover object-center transition-transform duration-[250ms] ease-ease-out-expo group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent flex flex-col justify-end p-6">
                 <span className="text-xs text-brand-gold-300 uppercase tracking-widest font-semibold">
-                  Precision Lengths & Pleats
+                  0.25m Cuts &amp; Pleats
                 </span>
                 <h3 className="text-2xl font-serif text-white mt-1">
-                  Pleated Skirts & Fabrics
+                  Pleated Skirts &amp; Fabrics
                 </h3>
-                <span className="text-xs text-white/80 mt-2 flex items-center group-hover:text-brand-gold transition">
-                  Shop Pleats & Raw Silks <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                <span className="text-xs text-white/90 mt-2 flex items-center group-hover:text-brand-gold transition">
+                  Shop Pleats &amp; Raw Silks <ArrowRight className="w-3.5 h-3.5 ml-1" />
                 </span>
               </div>
             </Link>
@@ -366,22 +366,24 @@ export default function Welcome({
             {/* Division 4: Headwear (Fascinators & Auto-Gele) */}
             <Link
               href="/shop?category=headwear"
-              className="group relative h-96 rounded-xl overflow-hidden shadow-md"
+              className="group relative h-80 rounded-xl overflow-hidden shadow-md"
             >
               <img
-                src="https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=800&q=80"
-                alt="Fascinators & Auto-Gele"
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                src="/images/catalogue/auto-gele-emerald.jpg"
+                alt="Handcrafted Emerald Auto-Gele and Millinery"
+                loading="eager"
+                decoding="async"
+                className="w-full h-full object-cover object-center transition-transform duration-[250ms] ease-ease-out-expo group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent flex flex-col justify-end p-6">
                 <span className="text-xs text-brand-gold-300 uppercase tracking-widest font-semibold">
                   Handcrafted Millinery
                 </span>
                 <h3 className="text-2xl font-serif text-white mt-1">
-                  Fascinators & Auto-Gele
+                  Fascinators &amp; Auto-Gele
                 </h3>
-                <span className="text-xs text-white/80 mt-2 flex items-center group-hover:text-brand-gold transition">
-                  Shop Headwear Accents <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                <span className="text-xs text-white/90 mt-2 flex items-center group-hover:text-brand-gold transition">
+                  Shop Headwear Crowns <ArrowRight className="w-3.5 h-3.5 ml-1" />
                 </span>
               </div>
             </Link>
@@ -453,10 +455,10 @@ export default function Welcome({
         </section>
       )}
 
-      {/* Featured Products Showcase */}
-      <section className="py-20 bg-white">
+      {/* Featured Products Showcase (Placed right after Divisions for faster path to purchase) */}
+      <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4">
             <div>
               <span className="text-xs uppercase tracking-[0.25em] text-brand-emerald-600 font-semibold">
                 Signature Pieces
@@ -467,9 +469,31 @@ export default function Welcome({
             </div>
             <Link
               href="/shop"
-              className="mt-4 md:mt-0 text-xs uppercase font-semibold tracking-wider text-brand-emerald-700 hover:text-brand-gold transition flex items-center"
+              className="text-xs uppercase font-semibold tracking-wider text-brand-emerald-700 hover:text-brand-gold transition flex items-center"
             >
               View Full Catalogue <ArrowRight className="w-4 h-4 ml-1" />
+            </Link>
+          </div>
+
+          {/* Anxiety-Reducing Delivery, Sizing & Returns Strip right beside Products */}
+          <div className="mb-8 px-4 py-3 rounded-xl bg-brand-cream/70 border border-brand-gold/25 flex flex-wrap items-center justify-between gap-3 text-xs text-brand-charcoal">
+            <div className="flex items-center gap-2">
+              <Truck className="w-4 h-4 text-brand-emerald-700 shrink-0" />
+              <span>
+                <strong>Lagos Dispatch:</strong> ₦2,500 (24h) &bull; Nationwide 1–4 Days
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-brand-emerald-700 shrink-0" />
+              <span>
+                <strong>7-Day Exchanges</strong> &amp; Verified Paystack / Bank Checkout
+              </span>
+            </div>
+            <Link
+              href="/returns-policy"
+              className="text-[11px] font-semibold uppercase tracking-wider text-brand-emerald-800 hover:underline"
+            >
+              Shipping &amp; Returns Info &rarr;
             </Link>
           </div>
 
@@ -483,12 +507,12 @@ export default function Welcome({
                   <img
                     src={product.image}
                     alt={product.name}
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
                     onError={(e) => {
                       e.currentTarget.src = "/images/icon-sm.png";
                     }}
-                    className="w-full h-full object-cover transition-transform duration-[250ms] ease-ease-out-expo group-hover:scale-105"
+                    className="w-full h-full object-cover object-top transition-transform duration-[250ms] ease-ease-out-expo group-hover:scale-105"
                   />
                   {product.tag && (
                     <Badge
@@ -527,7 +551,7 @@ export default function Welcome({
                   </button>
 
                   {/* Quick Action Overlay */}
-                  <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/60 to-transparent sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity duration-200 flex justify-center">
+                  <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/65 to-transparent sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity duration-200 flex justify-center">
                     <Button
                       variant="gold"
                       size="sm"
@@ -536,7 +560,7 @@ export default function Welcome({
                     >
                       <Link href={`/shop/products/${product.slug || product.id}`}>
                         <ShoppingBag className="w-3.5 h-3.5 mr-1.5 shrink-0" />
-                        Select Options
+                        {product.isFabric ? "Choose Metres & Buy" : "Choose Size & Buy"}
                       </Link>
                     </Button>
                   </div>
@@ -544,23 +568,31 @@ export default function Welcome({
 
                 <CardContent className="p-5 space-y-2 min-w-0">
                   <div className="flex items-center justify-between gap-2 text-xs text-gray-500 uppercase tracking-wider min-w-0">
-                    <span className="truncate">{product.division}</span>
                     <span className="truncate">{product.category}</span>
+                    <span className="inline-flex items-center gap-0.5 text-amber-600 font-semibold shrink-0 tabular-nums">
+                      <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+                      4.9
+                    </span>
                   </div>
                   <h3 className="font-serif text-lg font-medium text-brand-charcoal group-hover:text-brand-emerald-700 transition-colors line-clamp-2 break-words">
                     <Link href={`/shop/products/${product.slug || product.id}`}>
                       {product.name}
                     </Link>
                   </h3>
-                  <div className="flex items-baseline space-x-2 pt-1">
-                    <span className="text-base font-semibold text-brand-charcoal tabular-nums">
-                      {formatNaira(product.price)}
-                    </span>
-                    {product.isFabric && (
-                      <span className="text-xs text-gray-500 font-normal">
-                        / metre
+                  <div className="flex items-baseline justify-between gap-2 pt-1">
+                    <div className="flex items-baseline space-x-1.5">
+                      <span className="text-base font-semibold text-brand-charcoal tabular-nums">
+                        {formatNaira(product.price)}
                       </span>
-                    )}
+                      {product.isFabric && (
+                        <span className="text-xs text-gray-500 font-normal">
+                          / metre
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-[11px] text-gray-500">
+                      {product.isFabric ? "Min 0.5m • 0.25m steps" : "Standard & Bespoke Fit"}
+                    </span>
                   </div>
                 </CardContent>
               </Card>
@@ -568,6 +600,9 @@ export default function Welcome({
           </div>
         </div>
       </section>
+
+      {/* 3D Scroll Atelier Runway Showcase */}
+      <Atelier3DShowcase products={displayProducts} />
 
       {/* Brand Story Section */}
       <section className="py-20 bg-brand-emerald-900 text-white relative overflow-hidden">
@@ -609,16 +644,16 @@ export default function Welcome({
 
             <div className="grid grid-cols-2 gap-4">
               <img
-                src="https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&w=600&q=80"
-                alt="Fabric Tailoring"
-                loading="lazy"
+                src="/images/catalogue/pleated-skirt-champagne.jpg"
+                alt="Pleated Silk Craftsmanship"
+                loading="eager"
                 decoding="async"
                 className="rounded-xl shadow-lg border border-brand-gold/30 object-cover h-64 w-full"
               />
               <img
-                src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=600&q=80"
-                alt="Ready to Wear Collection"
-                loading="lazy"
+                src="/images/catalogue/agbada-royal-ivory.jpg"
+                alt="Royal Bespoke Tailoring"
+                loading="eager"
                 decoding="async"
                 className="rounded-xl shadow-lg border border-brand-gold/30 object-cover h-64 w-full mt-8"
               />

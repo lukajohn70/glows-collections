@@ -168,7 +168,7 @@ export default function Cart({ cart, loyaltyAccount }: CartProps) {
                   <div key={item.key} className="p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div className="flex items-start space-x-4 min-w-0 flex-1">
                       <img
-                        src={item.image || "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=400&q=80"}
+                        src={item.image || "/images/catalogue/velvet-gown-emerald.jpg"}
                         alt={item.name}
                         loading="lazy"
                         decoding="async"

@@ -3,6 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+        <meta name="description" content="Glows Collections — Kaduna's luxury Nigerian couture house. Shop bespoke Senator kaftans, pleated skirts, sculpted auto-gele crowns, fascinators, and decimal-cut silk fabrics with nationwide delivery and instant checkout.">
         <meta name="theme-color" content="#0A5C36" media="(prefers-color-scheme: light)">
         <meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)">
 

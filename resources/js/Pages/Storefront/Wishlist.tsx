@@ -74,7 +74,7 @@ export default function Wishlist({ suggestedProducts }: WishlistProps) {
                     <img
                       src={
                         item.primary_image ||
-                        "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80"
+                        "/images/catalogue/velvet-gown-emerald.jpg"
                       }
                       alt={item.name}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"

@@ -229,7 +229,7 @@ export default function ProductDetail({ product, relatedProducts, savedMeasureme
           <div className="lg:col-span-6 space-y-4 min-w-0">
             <div className="aspect-[3/4] rounded-2xl overflow-hidden bg-gray-50 border border-brand-gold/20 shadow-md">
               <img
-                src={product.primary_image || "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1000&q=80"}
+                src={product.primary_image || "/images/catalogue/velvet-gown-emerald.jpg"}
                 alt={product.name}
                 fetchPriority="high"
                 loading="eager"

@@ -416,7 +416,7 @@ export default function Shop({ products, categories, collections = [], filters }
                     >
                       <div className="relative aspect-[3/4] bg-gray-50 overflow-hidden">
                         <img
-                          src={product.primary_image || "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80"}
+                          src={product.primary_image || "/images/catalogue/velvet-gown-emerald.jpg"}
                           alt={product.name}
                           loading={idx < 3 ? "eager" : "lazy"}
                           decoding="async"
