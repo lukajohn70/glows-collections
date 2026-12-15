@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Checkout\FinalizePaidCheckoutAction;
 use App\Actions\Payments\RecordVerifiedPaymentAction;
 use App\Http\Controllers\Controller;
 use App\Models\BankTransferSubmission;
@@ -13,7 +14,8 @@ use Inertia\Response;
 class BankTransferVerificationController extends Controller
 {
     public function __construct(
-        protected RecordVerifiedPaymentAction $recordPaymentAction
+        protected RecordVerifiedPaymentAction $recordPaymentAction,
+        protected FinalizePaidCheckoutAction $finalizeCheckoutAction
     ) {}
 
     /**
@@ -23,7 +25,7 @@ class BankTransferVerificationController extends Controller
     {
         $status = $request->input('status', 'submitted');
 
-        $query = BankTransferSubmission::with(['invoice', 'order', 'reviewer']);
+        $query = BankTransferSubmission::with(['invoice', 'order', 'pendingCheckout', 'reviewer']);
 
         if ($status !== 'all') {
             $query->where('verification_status', $status);
@@ -42,7 +44,7 @@ class BankTransferVerificationController extends Controller
      */
     public function verify(Request $request, int $id): RedirectResponse
     {
-        $submission = BankTransferSubmission::with('invoice')->findOrFail($id);
+        $submission = BankTransferSubmission::with(['invoice', 'pendingCheckout'])->findOrFail($id);
 
         $validated = $request->validate([
             'amount_accepted' => 'required|numeric|min:1',
@@ -50,16 +52,29 @@ class BankTransferVerificationController extends Controller
         ]);
 
         $amountAccepted = (float) $validated['amount_accepted'];
+        $notes = $validated['notes'] ?? 'Verified by admin against corporate bank statement.';
 
-        // Record verified payment in financial ledger
-        $this->recordPaymentAction->execute(
-            invoice: $submission->invoice,
-            amount: $amountAccepted,
-            paymentMethod: 'bank_transfer',
-            transactionReference: $submission->session_reference,
-            verifiedBy: $request->user()?->id,
-            notes: $validated['notes'] ?? "Verified by admin against Zenith Bank statement."
-        );
+        if ($submission->pendingCheckout && ! $submission->invoice) {
+            $result = $this->finalizeCheckoutAction->execute(
+                pendingCheckout: $submission->pendingCheckout,
+                amountPaid: $amountAccepted,
+                paymentMethod: 'bank_transfer',
+                transactionReference: $submission->session_reference,
+                verifiedBy: $request->user()?->id,
+                notes: $notes
+            );
+            $invoice = $result['invoice'];
+        } else {
+            $invoice = $submission->invoice;
+            $this->recordPaymentAction->execute(
+                invoice: $invoice,
+                amount: $amountAccepted,
+                paymentMethod: 'bank_transfer',
+                transactionReference: $submission->session_reference,
+                verifiedBy: $request->user()?->id,
+                notes: $notes
+            );
+        }
 
         $submission->update([
             'verification_status' => 'verified',
@@ -67,7 +82,10 @@ class BankTransferVerificationController extends Controller
             'reviewed_at' => now(),
         ]);
 
-        return back()->with('success', "Transfer verified successfully! ₦" . number_format($amountAccepted, 2) . " credited to invoice {$submission->invoice->invoice_number}. Official receipt generated.");
+        return back()->with(
+            'success',
+            "Transfer verified! ₦" . number_format($amountAccepted, 2) . " credited to invoice {$invoice->invoice_number}. Order & official receipt confirmed."
+        );
     }
 
     /**
@@ -75,7 +93,7 @@ class BankTransferVerificationController extends Controller
      */
     public function reject(Request $request, int $id): RedirectResponse
     {
-        $submission = BankTransferSubmission::findOrFail($id);
+        $submission = BankTransferSubmission::with('pendingCheckout')->findOrFail($id);
 
         $validated = $request->validate([
             'rejection_reason' => 'required|string|max:500',
@@ -88,6 +106,10 @@ class BankTransferVerificationController extends Controller
             'reviewed_at' => now(),
         ]);
 
-        return back()->with('success', 'Transfer submission rejected.');
+        if ($submission->pendingCheckout && $submission->pendingCheckout->status !== 'completed') {
+            $submission->pendingCheckout->update(['status' => 'rejected']);
+        }
+
+        return back()->with('success', 'Transfer submission rejected. No order or stock was finalized.');
     }
 }

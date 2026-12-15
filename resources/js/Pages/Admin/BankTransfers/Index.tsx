@@ -16,7 +16,8 @@ import {
 
 interface Submission {
   id: number;
-  invoice_id: number;
+  invoice_id: number | null;
+  pending_checkout_id?: number | null;
   amount_submitted: string;
   transfer_date: string;
   sender_name: string;
@@ -31,7 +32,16 @@ interface Submission {
     invoice_number: string;
     customer_name: string;
     balance_due: string;
-  };
+  } | null;
+  pending_checkout?: {
+    id: number;
+    uuid: string;
+    reference: string;
+    customer_name: string;
+    customer_email: string;
+    total_amount: string;
+    status: string;
+  } | null;
 }
 
 interface BankTransfersIndexProps {
@@ -133,7 +143,7 @@ export default function BankTransfersIndex({
             <table className="w-full text-xs">
               <thead>
                 <tr className="bg-brand-emerald-900 text-white uppercase text-[10px] tracking-wider text-left">
-                  <th className="py-3 px-4">Invoice Number</th>
+                  <th className="py-3 px-4">Invoice / Pre-Order</th>
                   <th className="py-3 px-4">Sender Details</th>
                   <th className="py-3 px-4">Session Reference</th>
                   <th className="py-3 px-4">Transfer Date</th>
@@ -153,15 +163,33 @@ export default function BankTransfersIndex({
                   submissions.data.map((sub) => (
                     <tr key={sub.id} className="hover:bg-gray-50/50">
                       <td className="py-3.5 px-4">
-                        <Link
-                          href={`/invoices/${sub.invoice?.uuid}`}
-                          className="font-mono font-bold text-brand-emerald-800 hover:underline"
-                        >
-                          {sub.invoice?.invoice_number}
-                        </Link>
-                        <div className="text-[11px] text-gray-400">
-                          Due: {formatNaira(sub.invoice?.balance_due || 0)}
-                        </div>
+                        {sub.invoice ? (
+                          <>
+                            <Link
+                              href={`/invoices/${sub.invoice.uuid}`}
+                              className="font-mono font-bold text-brand-emerald-800 hover:underline"
+                            >
+                              {sub.invoice.invoice_number}
+                            </Link>
+                            <div className="text-[11px] text-gray-400">
+                              Due: {formatNaira(sub.invoice.balance_due || 0)}
+                            </div>
+                          </>
+                        ) : sub.pending_checkout ? (
+                          <>
+                            <div className="font-mono font-bold text-amber-800">
+                              {sub.pending_checkout.reference}
+                            </div>
+                            <div className="text-[11px] text-gray-500">
+                              Pre-Order &bull; {sub.pending_checkout.customer_name}
+                            </div>
+                            <div className="text-[11px] text-gray-400">
+                              Total: {formatNaira(sub.pending_checkout.total_amount)}
+                            </div>
+                          </>
+                        ) : (
+                          <span className="text-gray-400 italic">Pre-Order</span>
+                        )}
                       </td>
 
                       <td className="py-3.5 px-4">

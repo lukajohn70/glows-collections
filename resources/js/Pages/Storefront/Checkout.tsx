@@ -110,20 +110,102 @@ export default function Checkout({ cart, zones, bankDetails }: CheckoutProps) {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <h1 className="text-3xl font-serif text-brand-charcoal mb-2">
-          Checkout & Secure Order
+          Payment &amp; Checkout
         </h1>
         <p className="text-xs text-gray-500 mb-8">
-          Nationwide delivery across Nigeria with automatic official invoice generation.
+          Complete payment first to confirm your order, reserve items, and generate your official invoice &amp; receipt.
         </p>
 
         <form onSubmit={handleSubmit}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-            {/* Left 2 Columns: Customer & Delivery Details */}
+            {/* Left 2 Columns: Payment Method First, Then Contact & Delivery Details */}
             <div className="lg:col-span-7 space-y-8">
-              {/* 1. Customer Information */}
+              {/* 1. Payment Method Choice (First) */}
               <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 space-y-4">
                 <h3 className="font-serif text-lg font-medium text-brand-charcoal border-b pb-3">
-                  1. Contact Details
+                  1. Select Payment Method
+                </h3>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* Paystack Online */}
+                  <label
+                    className={`cursor-pointer rounded-xl border p-4 flex flex-col justify-between transition ${
+                      data.payment_method === "paystack"
+                        ? "border-brand-emerald-500 bg-brand-emerald-50/50 ring-2 ring-brand-emerald-500"
+                        : "border-gray-200 hover:border-gray-300 bg-white"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-2">
+                        <CreditCard className="w-5 h-5 text-brand-emerald-700" />
+                        <span className="font-semibold text-xs text-brand-charcoal">
+                          Paystack Online
+                        </span>
+                      </div>
+                      <input
+                        type="radio"
+                        name="payment_method"
+                        value="paystack"
+                        checked={data.payment_method === "paystack"}
+                        onChange={() => setData("payment_method", "paystack")}
+                        className="text-brand-emerald-600 focus:ring-brand-emerald-500"
+                      />
+                    </div>
+                    <p className="text-[11px] text-gray-500 mt-2 leading-relaxed">
+                      Instant verification via Debit Card, Bank Transfer (USSD), or Apple Pay before order confirmation.
+                    </p>
+                  </label>
+
+                  {/* Manual Bank Transfer */}
+                  <label
+                    className={`cursor-pointer rounded-xl border p-4 flex flex-col justify-between transition ${
+                      data.payment_method === "bank_transfer"
+                        ? "border-brand-gold bg-brand-gold-50/50 ring-2 ring-brand-gold"
+                        : "border-gray-200 hover:border-gray-300 bg-white"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-2">
+                        <Building className="w-5 h-5 text-brand-gold-800" />
+                        <span className="font-semibold text-xs text-brand-charcoal">
+                          Direct Bank Transfer
+                        </span>
+                      </div>
+                      <input
+                        type="radio"
+                        name="payment_method"
+                        value="bank_transfer"
+                        checked={data.payment_method === "bank_transfer"}
+                        onChange={() => setData("payment_method", "bank_transfer")}
+                        className="text-brand-gold-600 focus:ring-brand-gold-500"
+                      />
+                    </div>
+                    <p className="text-[11px] text-gray-500 mt-2 leading-relaxed">
+                      Transfer directly to our corporate bank account and submit your proof before order confirmation.
+                    </p>
+                  </label>
+                </div>
+
+                {data.payment_method === "bank_transfer" && (
+                  <div className="p-4 bg-brand-cream rounded-lg border border-brand-gold/30 text-xs space-y-1 mt-3 gc-panel-reveal [overflow-wrap:anywhere]">
+                    <div className="font-semibold text-brand-emerald-900">
+                      Corporate Bank Account:
+                    </div>
+                    <div className="text-gray-700 font-mono text-xs break-words">
+                      <strong>Bank:</strong> {bankDetails.bank_name} &bull;{" "}
+                      <strong>Account:</strong> {bankDetails.account_number} ({bankDetails.account_name})
+                    </div>
+                    <p className="text-[11px] text-gray-600 pt-1">
+                      {bankDetails.instructions}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* 2. Customer Information */}
+              <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 space-y-4">
+                <h3 className="font-serif text-lg font-medium text-brand-charcoal border-b pb-3">
+                  2. Contact Details
                 </h3>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -193,11 +275,11 @@ export default function Checkout({ cart, zones, bankDetails }: CheckoutProps) {
                 </div>
               </div>
 
-              {/* 2. Nationwide Delivery in Nigeria */}
+              {/* 3. Nationwide Delivery in Nigeria */}
               <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
                   <h3 className="font-serif text-lg font-medium text-brand-charcoal">
-                    2. Nigerian Delivery Address
+                    3. Nigerian Delivery Address
                   </h3>
                   <div className="flex items-center text-xs text-brand-emerald-700">
                     <Truck className="w-3.5 h-3.5 mr-1 shrink-0" />
@@ -304,91 +386,9 @@ export default function Checkout({ cart, zones, bankDetails }: CheckoutProps) {
                   </div>
                 </div>
               </div>
-
-              {/* 3. Payment Method Choice */}
-              <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 space-y-4">
-                <h3 className="font-serif text-lg font-medium text-brand-charcoal border-b pb-3">
-                  3. Select Payment Method
-                </h3>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Paystack Online */}
-                  <label
-                    className={`cursor-pointer rounded-xl border p-4 flex flex-col justify-between transition ${
-                      data.payment_method === "paystack"
-                        ? "border-brand-emerald-500 bg-brand-emerald-50/50 ring-2 ring-brand-emerald-500"
-                        : "border-gray-200 hover:border-gray-300 bg-white"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-2">
-                        <CreditCard className="w-5 h-5 text-brand-emerald-700" />
-                        <span className="font-semibold text-xs text-brand-charcoal">
-                          Paystack Online
-                        </span>
-                      </div>
-                      <input
-                        type="radio"
-                        name="payment_method"
-                        value="paystack"
-                        checked={data.payment_method === "paystack"}
-                        onChange={() => setData("payment_method", "paystack")}
-                        className="text-brand-emerald-600 focus:ring-brand-emerald-500"
-                      />
-                    </div>
-                    <p className="text-[11px] text-gray-500 mt-2 leading-relaxed">
-                      Instant verification via Debit Card, Bank Transfer (USSD), or Apple Pay.
-                    </p>
-                  </label>
-
-                  {/* Manual Bank Transfer */}
-                  <label
-                    className={`cursor-pointer rounded-xl border p-4 flex flex-col justify-between transition ${
-                      data.payment_method === "bank_transfer"
-                        ? "border-brand-gold bg-brand-gold-50/50 ring-2 ring-brand-gold"
-                        : "border-gray-200 hover:border-gray-300 bg-white"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-2">
-                        <Building className="w-5 h-5 text-brand-gold-800" />
-                        <span className="font-semibold text-xs text-brand-charcoal">
-                          Direct Bank Transfer
-                        </span>
-                      </div>
-                      <input
-                        type="radio"
-                        name="payment_method"
-                        value="bank_transfer"
-                        checked={data.payment_method === "bank_transfer"}
-                        onChange={() => setData("payment_method", "bank_transfer")}
-                        className="text-brand-gold-600 focus:ring-brand-gold-500"
-                      />
-                    </div>
-                    <p className="text-[11px] text-gray-500 mt-2 leading-relaxed">
-                      Transfer directly to our corporate bank account and submit your session reference.
-                    </p>
-                  </label>
-                </div>
-
-                {data.payment_method === "bank_transfer" && (
-                  <div className="p-4 bg-brand-cream rounded-lg border border-brand-gold/30 text-xs space-y-1 mt-3 gc-panel-reveal [overflow-wrap:anywhere]">
-                    <div className="font-semibold text-brand-emerald-900">
-                      Corporate Bank Account:
-                    </div>
-                    <div className="text-gray-700 font-mono text-xs break-words">
-                      <strong>Bank:</strong> {bankDetails.bank_name} &bull;{" "}
-                      <strong>Account:</strong> {bankDetails.account_number} ({bankDetails.account_name})
-                    </div>
-                    <p className="text-[11px] text-gray-600 pt-1">
-                      {bankDetails.instructions}
-                    </p>
-                  </div>
-                )}
-              </div>
             </div>
 
-            {/* Right Column: Order Review Summary & Place Order */}
+            {/* Right Column: Order Review Summary & Proceed to Payment */}
             <div className="lg:col-span-5 min-w-0">
               <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-6 sticky top-24">
                 <h3 className="font-serif text-lg font-medium text-brand-charcoal border-b pb-3">
@@ -463,10 +463,10 @@ export default function Checkout({ cart, zones, bankDetails }: CheckoutProps) {
                   >
                     <span>
                       {processing
-                        ? "Generating Invoice..."
+                        ? "Preparing Payment..."
                         : data.payment_method === "paystack"
-                        ? "Pay via Paystack"
-                        : "Confirm Order & View Bank Invoice"}
+                        ? "Continue to Paystack Payment"
+                        : "Continue to Bank Transfer Payment"}
                     </span>
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </Button>
@@ -475,7 +475,7 @@ export default function Checkout({ cart, zones, bankDetails }: CheckoutProps) {
                 <div className="pt-4 border-t space-y-2 text-[11px] text-gray-400">
                   <div className="flex items-center space-x-2">
                     <ShieldCheck className="w-3.5 h-3.5 text-brand-gold" />
-                    <span>Immutable sequence-generated invoice GC-INV-2026-XXXXXX</span>
+                    <span>Order &amp; invoice are generated only after payment clears</span>
                   </div>
                   <div className="flex items-center space-x-2">
                     <Truck className="w-3.5 h-3.5 text-brand-gold" />

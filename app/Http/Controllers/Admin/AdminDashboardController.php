@@ -33,7 +33,7 @@ class AdminDashboardController extends Controller
             ->get();
 
         // Pending Bank Transfers
-        $pendingTransfers = BankTransferSubmission::with('invoice')
+        $pendingTransfers = BankTransferSubmission::with(['invoice', 'pendingCheckout'])
             ->where('verification_status', 'submitted')
             ->latest()
             ->take(5)

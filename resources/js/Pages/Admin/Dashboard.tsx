@@ -168,7 +168,12 @@ export default function Dashboard({
                         {item.sender_name}
                       </div>
                       <div className="text-gray-400 font-mono text-[11px]">
-                        Ref: {item.session_reference} &bull; Inv: {item.invoice?.invoice_number}
+                        Ref: {item.session_reference} &bull;{" "}
+                        {item.invoice?.invoice_number
+                          ? `Inv: ${item.invoice.invoice_number}`
+                          : item.pending_checkout?.reference
+                          ? `Pre-Order: ${item.pending_checkout.reference}`
+                          : "Pre-Order Transfer"}
                       </div>
                     </div>
                     <div className="text-right">

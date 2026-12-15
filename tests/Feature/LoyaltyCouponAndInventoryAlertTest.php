@@ -5,6 +5,7 @@ use App\Models\Coupon;
 use App\Models\CouponUsage;
 use App\Models\LoyaltyAccount;
 use App\Models\Order;
+use App\Models\PendingCheckout;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
@@ -181,17 +182,26 @@ test('checkout stores coupon code, increments usage, and creates coupon usage au
         'delivery_state' => 'Kaduna',
         'delivery_city' => 'Barnawa',
         'delivery_address' => 'House 14 Queen Amina Way',
-        'payment_method' => 'bank_transfer',
+        'payment_method' => 'paystack',
     ];
 
-    $response = $this->post(route('checkout.store'), $checkoutPayload);
+    $this->post(route('checkout.store'), $checkoutPayload);
+    $pending = PendingCheckout::where('customer_email', 'shehu@example.com')->latest()->firstOrFail();
+
+    // Coupon usage must NOT be recorded until payment succeeds
+    expect($coupon->fresh()->usage_count)->toBe(0);
+
+    $this->get(route('paystack.simulate', [
+        'pending_uuid' => $pending->uuid,
+        'reference' => 'GC-PAY-COUPON-1',
+    ]));
 
     $order = Order::where('customer_email', 'shehu@example.com')->latest()->first();
     expect($order)->not->toBeNull();
     expect($order->coupon_code)->toBe('WELCOME5K');
     expect((float) $order->discount_amount)->toBe(5000.00);
 
-    // Verify coupon usage was recorded
+    // Verify coupon usage was recorded once paid
     expect($coupon->fresh()->usage_count)->toBe(1);
     $this->assertDatabaseHas('coupon_usages', [
         'coupon_id' => $coupon->id,
@@ -228,10 +238,19 @@ test('checkout triggers low stock alert email when inventory drops to or below t
         'delivery_state' => 'Kaduna',
         'delivery_city' => 'Kaduna South',
         'delivery_address' => 'Plot 20 Kachia Road',
-        'payment_method' => 'bank_transfer',
+        'payment_method' => 'paystack',
     ];
 
-    $response = $this->post(route('checkout.store'), $checkoutPayload);
+    $this->post(route('checkout.store'), $checkoutPayload);
+    $pending = PendingCheckout::where('customer_email', 'nuhu@example.com')->latest()->firstOrFail();
+
+    // Low-stock alert and stock deduction wait until payment succeeds
+    Mail::assertNotSent(LowStockAlertMailable::class);
+
+    $this->get(route('paystack.simulate', [
+        'pending_uuid' => $pending->uuid,
+        'reference' => 'GC-PAY-LOWSTOCK-1',
+    ]));
 
     Mail::assertSent(LowStockAlertMailable::class, function ($mail) {
         return count($mail->lowStockItems) >= 1;

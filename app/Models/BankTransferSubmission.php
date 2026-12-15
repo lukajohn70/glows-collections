@@ -13,6 +13,7 @@ class BankTransferSubmission extends Model
     protected $fillable = [
         'invoice_id',
         'order_id',
+        'pending_checkout_id',
         'amount_submitted',
         'transfer_date',
         'sender_name',
@@ -39,6 +40,11 @@ class BankTransferSubmission extends Model
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
+    }
+
+    public function pendingCheckout(): BelongsTo
+    {
+        return $this->belongsTo(PendingCheckout::class);
     }
 
     public function reviewer(): BelongsTo

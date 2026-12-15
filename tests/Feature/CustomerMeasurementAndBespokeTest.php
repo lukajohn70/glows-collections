@@ -4,6 +4,7 @@ use App\Models\CustomerMeasurement;
 use App\Models\Invoice;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\PendingCheckout;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\ShippingZone;
@@ -257,10 +258,16 @@ test('checkout stores custom measurements and snapshots bespoke summary on order
         'delivery_city' => 'Kaduna North',
         'delivery_address' => 'No 15 Isa Kaita Road',
         'delivery_landmark' => 'Near State House',
-        'payment_method' => 'bank_transfer',
+        'payment_method' => 'paystack',
     ];
 
-    $response = $this->post(route('checkout.store'), $checkoutPayload);
+    $this->post(route('checkout.store'), $checkoutPayload);
+    $pending = PendingCheckout::where('customer_email', 'yakubu@example.com')->latest()->firstOrFail();
+
+    $this->get(route('paystack.simulate', [
+        'pending_uuid' => $pending->uuid,
+        'reference' => 'GC-PAY-BESPOKE-1',
+    ]));
 
     $order = Order::where('customer_email', 'yakubu@example.com')->latest()->first();
     expect($order)->not->toBeNull();

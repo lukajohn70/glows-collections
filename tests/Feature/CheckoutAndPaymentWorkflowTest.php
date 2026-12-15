@@ -1,11 +1,14 @@
 <?php
 
+use App\Models\BankTransferSubmission;
 use App\Models\Invoice;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\PendingCheckout;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\ShippingZone;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -36,9 +39,10 @@ test('customer can add clothes and decimal fabric quantities to cart', function 
     expect($cart['items'][0]['line_total'])->toBe(round(2.75 * 18000.00, 2));
 });
 
-test('checkout validates Nigerian delivery address and creates order and invoice', function () {
+test('checkout validates Nigerian delivery address and creates pending checkout before creating order', function () {
     $fabric = Product::where('slug', 'pure-italian-raw-silk-brocade-per-metre')->first();
     $variant = $fabric->variants()->first();
+    $initialStock = (float) $variant->stock_quantity;
 
     // Add 2 metres
     $this->post(route('cart.store'), [
@@ -61,22 +65,173 @@ test('checkout validates Nigerian delivery address and creates order and invoice
 
     $response->assertSessionHasNoErrors();
 
-    // Assert Order created
-    $order = Order::where('customer_email', 'folashade@example.com')->first();
-    expect($order)->not->toBeNull();
-    expect($order->order_status)->toBe('payment_review');
-    expect((float) $order->subtotal)->toBe(36000.00);
-    expect((float) $order->delivery_fee)->toBe(2500.00); // Lagos rate
-    expect((float) $order->total_amount)->toBe(38500.00);
+    // No Order or Invoice should exist yet, and stock remains untouched until payment completes
+    expect(Order::where('customer_email', 'folashade@example.com')->exists())->toBeFalse();
+    expect(Invoice::where('customer_email', 'folashade@example.com')->exists())->toBeFalse();
+    expect((float) $variant->fresh()->stock_quantity)->toBe($initialStock);
 
-    // Assert sequential Invoice generated
-    $invoice = Invoice::where('order_id', $order->id)->first();
-    expect($invoice)->not->toBeNull();
-    expect($invoice->invoice_number)->toStartWith('GC-INV-');
-    expect((float) $invoice->balance_due)->toBe(38500.00);
+    // PendingCheckout created and routed to pre-order payment screen
+    $pending = PendingCheckout::where('customer_email', 'folashade@example.com')->first();
+    expect($pending)->not->toBeNull();
+    expect($pending->status)->toBe('awaiting_payment');
+    expect((float) $pending->subtotal)->toBe(36000.00);
+    expect((float) $pending->delivery_fee)->toBe(2500.00); // Lagos rate
+    expect((float) $pending->total_amount)->toBe(38500.00);
 
-    // Redirects to invoice view
-    $response->assertRedirect(route('invoices.show', $invoice->uuid));
+    $response->assertRedirect(route('checkout.payment', $pending->uuid));
+});
+
+test('completing paystack payment on pending checkout finalizes order, invoice, receipt, stock, and clears cart', function () {
+    $fabric = Product::where('slug', 'pure-italian-raw-silk-brocade-per-metre')->first();
+    $variant = $fabric->variants()->first();
+    $initialStock = (float) $variant->stock_quantity;
+
+    $this->post(route('cart.store'), [
+        'variant_id' => $variant->id,
+        'quantity' => 2.0,
+    ]);
+
+    $response = $this->post(route('checkout.store'), [
+        'customer_name' => 'Chief Oluwatobi Ade',
+        'customer_email' => 'oluwatobi@example.com',
+        'customer_phone' => '08099990000',
+        'delivery_state' => 'Lagos',
+        'delivery_city' => 'Victoria Island',
+        'delivery_address' => '24 Adeola Odeku Street',
+        'payment_method' => 'paystack',
+    ]);
+
+    $pending = PendingCheckout::where('customer_email', 'oluwatobi@example.com')->firstOrFail();
+    $response->assertRedirect(route('paystack.initialize_checkout', ['pendingUuid' => $pending->uuid]));
+
+    // Still no Order or stock deduction before Paystack verification
+    expect(Order::where('customer_email', 'oluwatobi@example.com')->exists())->toBeFalse();
+    expect((float) $variant->fresh()->stock_quantity)->toBe($initialStock);
+
+    // Complete Paystack payment simulation
+    $payResponse = $this->get(route('paystack.simulate', [
+        'pending_uuid' => $pending->uuid,
+        'reference' => 'GC-PAY-FIRST-9001',
+    ]));
+
+    $pending->refresh();
+    expect($pending->status)->toBe('completed');
+    expect($pending->order_id)->not->toBeNull();
+    expect($pending->invoice_id)->not->toBeNull();
+
+    $order = $pending->order;
+    $invoice = $pending->invoice;
+    expect($order->order_status)->toBe('processing');
+    expect($invoice->status)->toBe('paid');
+    expect((float) $invoice->amount_paid)->toBe(38500.00);
+    expect($invoice->receipts()->count())->toBe(1);
+    expect((float) $variant->fresh()->stock_quantity)->toBe($initialStock - 2.0);
+    expect(app(\App\Services\CartService::class)->getCart()['items'])->toBeEmpty();
+
+    $payResponse->assertRedirect(route('invoices.show', $invoice->uuid));
+});
+
+test('pre-order bank transfer verification finalizes order while rejection keeps stock untouched', function () {
+    Storage::fake('local');
+
+    $fabric = Product::where('slug', 'pure-italian-raw-silk-brocade-per-metre')->first();
+    $variant = $fabric->variants()->first();
+    $initialStock = (float) $variant->stock_quantity;
+
+    $this->post(route('cart.store'), [
+        'variant_id' => $variant->id,
+        'quantity' => 2.0,
+    ]);
+
+    $this->post(route('checkout.store'), [
+        'customer_name' => 'Hajiya Mariam',
+        'customer_email' => 'mariam@example.com',
+        'customer_phone' => '08011112222',
+        'delivery_state' => 'Lagos',
+        'delivery_city' => 'Ikoyi',
+        'delivery_address' => '10 Bourdillon Road',
+        'payment_method' => 'bank_transfer',
+    ]);
+
+    $pending = PendingCheckout::where('customer_email', 'mariam@example.com')->firstOrFail();
+
+    // Customer uploads bank transfer proof BEFORE any Order/Invoice is created
+    $proofResponse = $this->post(route('checkout.bank_transfer', $pending->uuid), [
+        'amount_submitted' => 38500.00,
+        'transfer_date' => now()->toDateString(),
+        'sender_name' => 'Mariam Bello',
+        'bank_name' => 'GTBank',
+        'session_reference' => 'PREORDER-NIP-1001',
+        'proof_file' => UploadedFile::fake()->image('proof.png'),
+    ]);
+
+    $proofResponse->assertSessionHasNoErrors();
+    $proofResponse->assertRedirect(route('checkout.payment', $pending->uuid));
+
+    $submission = BankTransferSubmission::where('pending_checkout_id', $pending->id)->firstOrFail();
+    expect($submission->invoice_id)->toBeNull();
+    expect($pending->fresh()->status)->toBe('pending_verification');
+    expect(Order::where('customer_email', 'mariam@example.com')->exists())->toBeFalse();
+    expect((float) $variant->fresh()->stock_quantity)->toBe($initialStock);
+
+    // Admin verifies transfer -> now Order, Invoice, Receipt, and stock deduction run
+    $admin = User::factory()->create(['is_admin' => true]);
+    $verifyResponse = $this->actingAs($admin)->post(route('admin.bank_transfers.verify', $submission->id), [
+        'amount_accepted' => 38500.00,
+        'notes' => 'Confirmed cleared on corporate Zenith statement.',
+    ]);
+
+    $verifyResponse->assertSessionHasNoErrors();
+    $pending->refresh();
+    $submission->refresh();
+
+    expect($pending->status)->toBe('completed');
+    expect($submission->verification_status)->toBe('verified');
+    expect($submission->invoice_id)->not->toBeNull();
+    expect($submission->order_id)->not->toBeNull();
+    expect($pending->invoice->status)->toBe('paid');
+    expect((float) $variant->fresh()->stock_quantity)->toBe($initialStock - 2.0);
+});
+
+test('rejecting pre-order bank transfer keeps order uncreated and stock untouched', function () {
+    $fabric = Product::where('slug', 'pure-italian-raw-silk-brocade-per-metre')->first();
+    $variant = $fabric->variants()->first();
+    $initialStock = (float) $variant->stock_quantity;
+
+    $this->post(route('cart.store'), [
+        'variant_id' => $variant->id,
+        'quantity' => 1.0,
+    ]);
+
+    $this->post(route('checkout.store'), [
+        'customer_name' => 'Fake Transfer User',
+        'customer_email' => 'fake.transfer@example.com',
+        'customer_phone' => '08044445555',
+        'delivery_state' => 'Lagos',
+        'delivery_city' => 'Ikeja',
+        'delivery_address' => '5 Allen Avenue',
+        'payment_method' => 'bank_transfer',
+    ]);
+
+    $pending = PendingCheckout::where('customer_email', 'fake.transfer@example.com')->firstOrFail();
+    $this->post(route('checkout.bank_transfer', $pending->uuid), [
+        'amount_submitted' => 20500.00,
+        'transfer_date' => now()->toDateString(),
+        'sender_name' => 'Fake Transfer',
+        'session_reference' => 'FAKE-REF-999',
+    ]);
+
+    $submission = BankTransferSubmission::where('pending_checkout_id', $pending->id)->firstOrFail();
+    $admin = User::factory()->create(['is_admin' => true]);
+
+    $this->actingAs($admin)->post(route('admin.bank_transfers.reject', $submission->id), [
+        'rejection_reason' => 'No credit alert received.',
+    ])->assertSessionHasNoErrors();
+
+    expect($submission->fresh()->verification_status)->toBe('rejected');
+    expect($pending->fresh()->status)->toBe('rejected');
+    expect(Order::where('customer_email', 'fake.transfer@example.com')->exists())->toBeFalse();
+    expect((float) $variant->fresh()->stock_quantity)->toBe($initialStock);
 });
 
 test('customer can submit bank transfer details and proof for verification', function () {

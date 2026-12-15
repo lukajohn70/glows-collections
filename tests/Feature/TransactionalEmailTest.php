@@ -6,6 +6,7 @@ use App\Mail\OrderPlacedMailable;
 use App\Mail\PaymentReceiptMailable;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
+use App\Models\PendingCheckout;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
@@ -51,12 +52,22 @@ test('placing an order via checkout automatically sends OrderPlacedMailable with
         'delivery_state' => 'Kaduna',
         'delivery_city' => 'Kaduna North',
         'delivery_address' => '14 Alkali Road',
-        'payment_method' => 'bank_transfer',
+        'payment_method' => 'paystack',
     ]);
 
     $response->assertSessionHasNoErrors();
 
-    // Verify OrderPlacedMailable was sent to customer email
+    $pending = PendingCheckout::where('customer_email', 'amina.mohammed@example.com')->latest()->firstOrFail();
+
+    // Order confirmation email must NOT go out until payment clears
+    Mail::assertNotSent(OrderPlacedMailable::class);
+
+    $this->get(route('paystack.simulate', [
+        'pending_uuid' => $pending->uuid,
+        'reference' => 'GC-PAY-EMAIL-1',
+    ]));
+
+    // Verify OrderPlacedMailable was sent to customer email once paid
     Mail::assertSent(OrderPlacedMailable::class, function ($mail) {
         return $mail->hasTo('amina.mohammed@example.com') &&
                str_contains($mail->envelope()->subject, 'Order Confirmation & Invoice') &&

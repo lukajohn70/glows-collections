@@ -39,9 +39,11 @@ Route::delete('/cart/coupon', [CartController::class, 'removeCoupon'])->name('ca
 Route::post('/cart/loyalty', [CartController::class, 'applyLoyalty'])->name('cart.loyalty.apply');
 Route::delete('/cart/loyalty', [CartController::class, 'removeLoyalty'])->name('cart.loyalty.remove');
 
-// Checkout
+// Checkout & Pre-Order Payment First
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
 Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
+Route::get('/checkout/payment/{uuid}', [CheckoutController::class, 'payment'])->name('checkout.payment');
+Route::post('/checkout/payment/{uuid}/bank-transfer', [CheckoutController::class, 'submitBankTransfer'])->middleware('throttle:10,1')->name('checkout.bank_transfer');
 
 // Invoices & Receipts (Secure guest & user access)
 Route::get('/invoices/{uuid}', [InvoiceController::class, 'show'])->name('invoices.show');
@@ -70,6 +72,7 @@ Route::get('/terms-and-conditions', [InfoPageController::class, 'terms'])->name(
 Route::get('/health', \App\Http\Controllers\HealthCheckController::class)->name('health');
 
 // Paystack Online Payment Integration
+Route::get('/paystack/checkout/{pendingUuid}', [PaystackController::class, 'initializeCheckout'])->middleware('throttle:15,1')->name('paystack.initialize_checkout');
 Route::get('/paystack/initialize/{invoiceUuid}', [PaystackController::class, 'initialize'])->middleware('throttle:15,1')->name('paystack.initialize');
 Route::get('/paystack/callback', [PaystackController::class, 'callback'])->name('paystack.callback');
 Route::get('/paystack/simulate', [PaystackController::class, 'simulate'])->name('paystack.simulate');
