@@ -4,6 +4,7 @@ import StorefrontLayout from "@/Layouts/StorefrontLayout";
 import { Button } from "@/Components/ui/button";
 import { Badge } from "@/Components/ui/badge";
 import { Card, CardContent } from "@/Components/ui/card";
+import Atelier3DShowcase from "@/Components/Storefront/Atelier3DShowcase";
 import { formatNaira } from "@/lib/utils";
 import { useWishlist } from "@/Contexts/WishlistContext";
 import {
@@ -194,6 +195,14 @@ export default function Welcome({
                     Ready-to-Wear
                   </Link>
                 </Button>
+
+                <a
+                  href="#atelier-3d-runway"
+                  className="text-xs uppercase tracking-wider text-brand-gold-300 hover:text-white transition-colors inline-flex items-center gap-1.5 py-2"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-brand-gold" />
+                  <span>Preview 3D Runway</span>
+                </a>
               </div>
 
               {/* Trust Badges */}
@@ -263,6 +272,9 @@ export default function Welcome({
           </div>
         </div>
       </section>
+
+      {/* 3D Scroll Atelier Runway Showcase */}
+      <Atelier3DShowcase products={displayProducts} />
 
       {/* Product Divisions Grid */}
       <section className="py-16 bg-brand-cream/60">
