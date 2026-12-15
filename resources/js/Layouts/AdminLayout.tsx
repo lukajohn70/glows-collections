@@ -208,8 +208,13 @@ export default function AdminLayout({
 
       {/* Mobile Navigation Drawer */}
       {mobileSidebarOpen && (
-        <div className="md:hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm">
-          <aside className="fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-brand-charcoal text-white flex flex-col justify-between border-r border-brand-gold/20 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)] gc-drawer-left">
+        <div className="md:hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Admin navigation">
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={() => setMobileSidebarOpen(false)}
+            aria-hidden="true"
+          />
+          <aside className="fixed inset-y-0 left-0 w-72 max-w-[85vw] h-[100dvh] z-10 bg-brand-charcoal text-white flex flex-col justify-between border-r border-brand-gold/20 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)] gc-drawer-left">
             {sidebarContent(() => setMobileSidebarOpen(false))}
           </aside>
         </div>

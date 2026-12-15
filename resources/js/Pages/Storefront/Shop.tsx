@@ -357,8 +357,13 @@ export default function Shop({ products, categories, collections = [], filters }
 
         {/* Mobile Filter Drawer */}
         {filterDrawerOpen && (
-          <div className="lg:hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm">
-            <div className="fixed inset-y-0 left-0 max-w-xs w-full bg-white shadow-2xl z-50 p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain gc-drawer-left">
+          <div className="lg:hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Filter collection">
+            <div
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+              onClick={() => setFilterDrawerOpen(false)}
+              aria-hidden="true"
+            />
+            <div className="fixed inset-y-0 left-0 max-w-xs w-full h-[100dvh] bg-white shadow-2xl z-10 p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain gc-drawer-left">
               <div className="flex items-center justify-between pb-4 mb-6 border-b border-gray-100">
                 <h2 className="font-serif text-lg font-semibold text-brand-charcoal">
                   Filter Collection
