@@ -33,14 +33,18 @@ else
 fi
 
 echo "4. Linking public storage..."
-if [ ! -L "public/storage" ]; then
-    php artisan storage:link
+mkdir -p storage/app/public
+if [ ! -L "public/storage" ] && [ ! -e "public/storage" ]; then
+    ln -s ../storage/app/public public/storage
 fi
 
-echo "5. Running database migrations..."
+echo "5. Ensuring writable storage and cache directories..."
+chmod -R 775 storage bootstrap/cache
+
+echo "6. Running database migrations..."
 php artisan migrate --force
 
-echo "6. Refreshing Laravel production caches..."
+echo "7. Refreshing Laravel production caches..."
 php artisan optimize:clear
 php artisan optimize
 

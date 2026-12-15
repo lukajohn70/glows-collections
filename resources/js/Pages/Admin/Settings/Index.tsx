@@ -331,7 +331,7 @@ export default function SettingsIndex({
                         paystack_public_key: e.target.value,
                       })
                     }
-                    placeholder="pk_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                    placeholder="pk_live_your_paystack_public_key"
                     className="font-mono text-xs"
                   />
                 </div>
@@ -363,7 +363,7 @@ export default function SettingsIndex({
                       placeholder={
                         paystack.has_secret_key
                           ? `Currently set: ${paystack.secret_key_masked}`
-                          : "sk_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                          : "sk_live_your_paystack_secret_key"
                       }
                       className="font-mono text-xs pr-10"
                     />

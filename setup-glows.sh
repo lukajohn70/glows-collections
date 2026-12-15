@@ -3,26 +3,33 @@ set -euo pipefail
 
 SCRIPT_PATH="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
 
-read -rp "Database Host [127.0.0.1]: " INPUT_DB_HOST
-INPUT_DB_HOST=${INPUT_DB_HOST:-127.0.0.1}
+REUSE_ENV="n"
+if [ -f ".env" ] && grep -qE '^DB_CONNECTION=mysql' .env && grep -qE '^DB_PASSWORD=.+' .env; then
+    read -rp "Existing .env MySQL config detected. Reuse it? [Y/n]: " REUSE_INPUT
+    REUSE_ENV=${REUSE_INPUT:-Y}
+fi
 
-read -rp "Database Port [3306]: " INPUT_DB_PORT
-INPUT_DB_PORT=${INPUT_DB_PORT:-3306}
+if [[ ! "$REUSE_ENV" =~ ^[Yy]$ ]]; then
+    read -rp "Database Host [127.0.0.1]: " INPUT_DB_HOST
+    INPUT_DB_HOST=${INPUT_DB_HOST:-127.0.0.1}
 
-read -rp "Database Name [gwylvxeo_glows]: " INPUT_DB_NAME
-INPUT_DB_NAME=${INPUT_DB_NAME:-gwylvxeo_glows}
+    read -rp "Database Port [3306]: " INPUT_DB_PORT
+    INPUT_DB_PORT=${INPUT_DB_PORT:-3306}
 
-read -rp "Database User [gwylvxeo_glows]: " INPUT_DB_USER
-INPUT_DB_USER=${INPUT_DB_USER:-gwylvxeo_glows}
+    read -rp "Database Name [gwylvxeo_glows]: " INPUT_DB_NAME
+    INPUT_DB_NAME=${INPUT_DB_NAME:-gwylvxeo_glows}
 
-read -rsp "Database Password (hidden): " INPUT_DB_PASS
-echo ""
+    read -rp "Database User [gwylvxeo_glows]: " INPUT_DB_USER
+    INPUT_DB_USER=${INPUT_DB_USER:-gwylvxeo_glows}
 
-[ -f ".env" ] || cp .env.example .env
+    read -rsp "Database Password (hidden): " INPUT_DB_PASS
+    echo ""
 
-export INPUT_DB_HOST INPUT_DB_PORT INPUT_DB_NAME INPUT_DB_USER INPUT_DB_PASS
+    [ -f ".env" ] || cp .env.example .env
 
-php << 'PHP'
+    export INPUT_DB_HOST INPUT_DB_PORT INPUT_DB_NAME INPUT_DB_USER INPUT_DB_PASS
+
+    php << 'PHP'
 <?php
 $envPath = '.env';
 $content = file_get_contents($envPath);
@@ -60,7 +67,8 @@ foreach ($updates as $key => $val) {
 file_put_contents($envPath, $content);
 PHP
 
-unset INPUT_DB_PASS
+    unset INPUT_DB_PASS
+fi
 
 chmod +x deploy.sh
 ./deploy.sh
