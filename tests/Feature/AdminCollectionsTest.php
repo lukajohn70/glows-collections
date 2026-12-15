@@ -16,7 +16,7 @@ test('non-admin users are forbidden from collections', function () {
 });
 
 test('admin can view collections index with product counts', function () {
-    $admin = User::factory()->create(['email' => 'admin@glowscollections.com']);
+    $admin = User::factory()->admin()->create(['email' => 'admin@glowscollections.com']);
 
     Collection::create([
         'name'      => 'Harmattan Luxe ' . Str::random(4),
@@ -35,7 +35,7 @@ test('admin can view collections index with product counts', function () {
 
 test('admin can launch a new collection with banner upload', function () {
     Storage::fake('public');
-    $admin = User::factory()->create(['email' => 'admin@glowscollections.com']);
+    $admin = User::factory()->admin()->create(['email' => 'admin@glowscollections.com']);
 
     $banner = UploadedFile::fake()->image('harmattan-banner.jpg', 1600, 600);
     $uniqueName = 'Royal Velvet Edit ' . Str::random(4);
@@ -56,7 +56,7 @@ test('admin can launch a new collection with banner upload', function () {
 });
 
 test('admin can launch a collection with a banner URL', function () {
-    $admin = User::factory()->create(['email' => 'admin@glowscollections.com']);
+    $admin = User::factory()->admin()->create(['email' => 'admin@glowscollections.com']);
     $uniqueName = 'Aso-Oke Heritage ' . Str::random(4);
 
     $this->actingAs($admin)->post(route('admin.collections.store'), [
@@ -72,7 +72,7 @@ test('admin can launch a collection with a banner URL', function () {
 });
 
 test('admin can update an existing collection', function () {
-    $admin = User::factory()->create(['email' => 'admin@glowscollections.com']);
+    $admin = User::factory()->admin()->create(['email' => 'admin@glowscollections.com']);
     $collection = Collection::create([
         'name'      => 'Old Collection ' . Str::random(4),
         'slug'      => 'old-coll-' . Str::random(5),
@@ -91,7 +91,7 @@ test('admin can update an existing collection', function () {
 });
 
 test('admin can toggle collection publish status', function () {
-    $admin = User::factory()->create(['email' => 'admin@glowscollections.com']);
+    $admin = User::factory()->admin()->create(['email' => 'admin@glowscollections.com']);
     $collection = Collection::create([
         'name'      => 'Toggle Col ' . Str::random(4),
         'slug'      => 'toggle-col-' . Str::random(5),
@@ -111,7 +111,7 @@ test('admin can toggle collection publish status', function () {
 });
 
 test('collection creation validates required name', function () {
-    $admin = User::factory()->create(['email' => 'admin@glowscollections.com']);
+    $admin = User::factory()->admin()->create(['email' => 'admin@glowscollections.com']);
     $this->actingAs($admin)
         ->post(route('admin.collections.store'), ['name' => ''])
         ->assertSessionHasErrors(['name']);

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 beforeEach(function () {
-    $this->admin = User::factory()->create(['email' => 'admin@glowscollections.com']);
+    $this->admin = User::factory()->admin()->create(['email' => 'admin@glowscollections.com']);
     $this->customer = User::factory()->create(['email' => 'customer@example.com']);
 
     $category = Category::firstOrCreate(['slug' => 'womens-wear'], [

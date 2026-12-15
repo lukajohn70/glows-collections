@@ -166,20 +166,25 @@ export default function Cart({ cart, loyaltyAccount }: CartProps) {
               <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden divide-y divide-gray-100">
                 {cart.items.map((item) => (
                   <div key={item.key} className="p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                    <div className="flex items-center space-x-4">
+                    <div className="flex items-start space-x-4 min-w-0 flex-1">
                       <img
                         src={item.image || "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=400&q=80"}
                         alt={item.name}
+                        loading="lazy"
+                        decoding="async"
+                        onError={(e) => {
+                          e.currentTarget.src = "/images/icon-sm.png";
+                        }}
                         className="w-20 h-24 object-cover rounded-lg border border-gray-100 flex-shrink-0"
                       />
-                      <div className="space-y-1">
+                      <div className="space-y-1 min-w-0 flex-1">
                         <Link
                           href={`/shop/products/${item.slug}`}
-                          className="font-serif text-base font-medium text-brand-charcoal hover:text-brand-emerald-700 transition"
+                          className="font-serif text-base font-medium text-brand-charcoal hover:text-brand-emerald-700 transition-colors break-words block"
                         >
                           {item.name}
                         </Link>
-                        <div className="text-xs text-gray-400 font-mono">
+                        <div className="text-xs text-gray-500 font-mono break-all">
                           SKU: {item.sku}
                         </div>
                         <div className="text-xs text-gray-500">
@@ -188,29 +193,33 @@ export default function Cart({ cart, loyaltyAccount }: CartProps) {
                         </div>
                         {item.is_bespoke && (
                           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-brand-gold/15 text-brand-gold-800 border border-brand-gold/30">
-                              <Scissors className="w-2.5 h-2.5 mr-1" />
+                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-brand-gold/15 text-brand-gold-800 border border-brand-gold/30 shrink-0">
+                              <Scissors className="w-2.5 h-2.5 mr-1 shrink-0" />
                               Bespoke Tailoring
                             </span>
                             {item.custom_measurements_summary && (
-                              <span className="text-[11px] text-gray-500 font-mono" title={item.custom_measurements_summary}>
+                              <span className="text-[11px] text-gray-600 font-mono [overflow-wrap:anywhere]" title={item.custom_measurements_summary}>
                                 {item.custom_measurements_summary}
                               </span>
                             )}
                           </div>
                         )}
-                        <div className="text-xs text-brand-emerald-800 font-semibold pt-1">
-                          {formatNaira(item.unit_price)} {item.is_fabric && <span className="font-normal text-gray-400">/ metre</span>}
+                        <div className="text-xs text-brand-emerald-800 font-semibold pt-1 tabular-nums">
+                          {formatNaira(item.unit_price)} {item.is_fabric && <span className="font-normal text-gray-500">/ metre</span>}
                         </div>
                       </div>
                     </div>
 
                     {/* Quantity & Actions */}
-                    <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto space-x-6">
+                    <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto space-x-4 sm:space-x-6 shrink-0">
                       <div className="flex items-center space-x-2">
-                        <label className="text-[10px] text-gray-400 uppercase sm:hidden">Qty:</label>
+                        <label htmlFor={`cart-qty-${item.key}`} className="text-[10px] text-gray-500 uppercase sm:sr-only">
+                          Quantity
+                        </label>
                         <input
+                          id={`cart-qty-${item.key}`}
                           type="number"
+                          inputMode={item.is_fabric ? "decimal" : "numeric"}
                           step={item.is_fabric ? "0.25" : "1"}
                           min={item.is_fabric ? "0.5" : "1"}
                           max={item.max_stock}
@@ -221,13 +230,13 @@ export default function Cart({ cart, loyaltyAccount }: CartProps) {
                               parseFloat(e.target.value) || 1
                             )
                           }
-                          className="w-20 text-xs text-center font-bold rounded-md border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
+                          className="w-20 text-base sm:text-xs text-center font-bold rounded-md border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500 tabular-nums"
                         />
-                        {item.is_fabric && <span className="text-xs text-gray-400">m</span>}
+                        {item.is_fabric && <span className="text-xs text-gray-500">m</span>}
                       </div>
 
                       <div className="text-right min-w-[90px]">
-                        <div className="text-sm font-bold text-brand-charcoal">
+                        <div className="text-sm font-bold text-brand-charcoal tabular-nums">
                           {formatNaira(item.line_total)}
                         </div>
                       </div>
@@ -286,23 +295,25 @@ export default function Cart({ cart, loyaltyAccount }: CartProps) {
                 <div className="space-y-3 text-xs">
                   <div className="flex justify-between text-gray-600">
                     <span>Bag Subtotal</span>
-                    <span className="font-semibold text-brand-charcoal">
+                    <span className="font-semibold text-brand-charcoal tabular-nums">
                       {formatNaira(cart.subtotal)}
                     </span>
                   </div>
 
                   {/* Active Coupon Discount Row */}
                   {cart.coupon && (
-                    <div className="flex items-center justify-between text-emerald-700 bg-emerald-50/70 p-2 rounded-lg border border-emerald-200">
-                      <div className="flex items-center space-x-1.5">
-                        <Ticket className="w-3.5 h-3.5 text-emerald-600" />
-                        <span className="font-mono font-bold">{cart.coupon.code}</span>
+                    <div className="flex items-center justify-between gap-2 text-emerald-700 bg-emerald-50/70 p-2 rounded-lg border border-emerald-200">
+                      <div className="flex items-center space-x-1.5 min-w-0">
+                        <Ticket className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        <span className="font-mono font-bold truncate">{cart.coupon.code}</span>
                       </div>
-                      <div className="flex items-center space-x-2">
-                        <span className="font-bold">-{formatNaira(cart.coupon_discount || 0)}</span>
+                      <div className="flex items-center space-x-2 shrink-0">
+                        <span className="font-bold tabular-nums">-{formatNaira(cart.coupon_discount || 0)}</span>
                         <button
+                          type="button"
                           onClick={handleRemoveCoupon}
-                          className="text-gray-400 hover:text-rose-600"
+                          aria-label="Remove coupon"
+                          className="text-gray-500 hover:text-rose-600 p-0.5 rounded"
                           title="Remove Coupon"
                         >
                           <X className="w-3.5 h-3.5" />
@@ -313,16 +324,20 @@ export default function Cart({ cart, loyaltyAccount }: CartProps) {
 
                   {/* Active Loyalty Discount Row */}
                   {cart.loyalty && (
-                    <div className="flex items-center justify-between text-brand-emerald-800 bg-[#FAF8F5] p-2 rounded-lg border border-brand-gold/30">
-                      <div className="flex items-center space-x-1.5">
-                        <Crown className="w-3.5 h-3.5 text-brand-gold" />
-                        <span>VIP Points ({cart.loyalty.points} pts)</span>
+                    <div className="flex items-center justify-between gap-2 text-brand-emerald-800 bg-[#FAF8F5] p-2 rounded-lg border border-brand-gold/30">
+                      <div className="flex items-center space-x-1.5 min-w-0">
+                        <Crown className="w-3.5 h-3.5 text-brand-gold shrink-0" />
+                        <span className="truncate tabular-nums">
+                          VIP Points ({cart.loyalty.points.toLocaleString()} {cart.loyalty.points === 1 ? "pt" : "pts"})
+                        </span>
                       </div>
-                      <div className="flex items-center space-x-2">
-                        <span className="font-bold text-emerald-700">-{formatNaira(cart.loyalty_discount || 0)}</span>
+                      <div className="flex items-center space-x-2 shrink-0">
+                        <span className="font-bold text-emerald-700 tabular-nums">-{formatNaira(cart.loyalty_discount || 0)}</span>
                         <button
+                          type="button"
                           onClick={handleRemoveLoyalty}
-                          className="text-gray-400 hover:text-rose-600"
+                          aria-label="Remove VIP points discount"
+                          className="text-gray-500 hover:text-rose-600 p-0.5 rounded"
                           title="Remove Points"
                         >
                           <X className="w-3.5 h-3.5" />
@@ -333,14 +348,14 @@ export default function Cart({ cart, loyaltyAccount }: CartProps) {
 
                   <div className="flex justify-between text-gray-600">
                     <span>Estimated Shipping</span>
-                    <span className="text-gray-400 italic">
+                    <span className="text-gray-500 italic">
                       Calculated at checkout
                     </span>
                   </div>
 
                   <div className="pt-3 border-t flex justify-between text-sm font-bold text-brand-charcoal">
                     <span>Total Subtotal</span>
-                    <span className="text-brand-emerald-800 text-base font-mono">
+                    <span className="text-brand-emerald-800 text-base font-mono tabular-nums">
                       {formatNaira(cart.final_subtotal ?? cart.subtotal)}
                     </span>
                   </div>
@@ -349,16 +364,21 @@ export default function Cart({ cart, loyaltyAccount }: CartProps) {
                 {/* Promotional Coupon Input */}
                 {!cart.coupon && (
                   <form onSubmit={handleApplyCoupon} className="pt-2 border-t border-gray-100">
-                    <label className="block text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-1">
+                    <label htmlFor="cart-coupon-input" className="block text-[10px] font-semibold uppercase tracking-wider text-gray-600 mb-1">
                       Promotional Coupon Code
                     </label>
                     <div className="flex space-x-2">
                       <input
+                        id="cart-coupon-input"
                         type="text"
+                        autoCapitalize="characters"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        enterKeyHint="done"
                         placeholder="e.g. WELCOME10"
                         value={couponInput}
                         onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                        className="flex-1 text-xs font-mono uppercase rounded-lg border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
+                        className="flex-1 text-base sm:text-xs font-mono uppercase rounded-lg border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
                       />
                       <Button
                         type="submit"

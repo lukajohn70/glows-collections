@@ -43,13 +43,17 @@ class PaystackController extends Controller
             'transaction_status' => 'initialized',
         ]);
 
-        // If no secret key is provided (local testing), simulate Paystack gateway
+        // If no secret key is provided in local/testing dev environments, simulate Paystack gateway
         if (empty($secretKey) || str_starts_with($secretKey, 'dummy') || $secretKey === 'sk_test_placeholder') {
-            // Development simulation route
-            return redirect()->route('paystack.simulate', [
-                'reference' => $reference,
-                'uuid' => $invoice->uuid,
-            ]);
+            if (app()->environment(['local', 'testing'])) {
+                return redirect()->route('paystack.simulate', [
+                    'reference' => $reference,
+                    'uuid' => $invoice->uuid,
+                ]);
+            }
+
+            return redirect()->route('invoices.show', $invoice->uuid)
+                ->with('error', 'Online Paystack checkout is currently awaiting live credentials. Please use Bank Transfer or contact the atelier.');
         }
 
         try {
@@ -101,6 +105,11 @@ class PaystackController extends Controller
                 $body = $response->json();
 
                 if ($response->successful() && ($body['data']['status'] ?? '') === 'success') {
+                    $currency = strtoupper((string) ($body['data']['currency'] ?? 'NGN'));
+                    if ($currency !== 'NGN') {
+                        return redirect()->route('home')->with('error', 'Unsupported payment currency.');
+                    }
+
                     $metadata = $body['data']['metadata'] ?? [];
                     $invoiceId = $metadata['invoice_id'] ?? null;
                     $amountPaid = (float) ($body['data']['amount'] / 100);
@@ -132,6 +141,8 @@ class PaystackController extends Controller
      */
     public function simulate(Request $request): RedirectResponse
     {
+        abort_unless(app()->environment(['local', 'testing']), 404);
+
         $reference = $request->query('reference');
         $uuid = $request->query('uuid');
 
@@ -158,8 +169,9 @@ class PaystackController extends Controller
         $signature = $request->header('X-Paystack-Signature');
         $payload = $request->getContent();
 
-        // Validate webhook signature
-        if ($secretKey && hash_hmac('sha512', $payload, $secretKey) !== $signature) {
+        // Validate mandatory webhook secret and constant-time HMAC SHA512 signature
+        $computedSignature = $secretKey ? hash_hmac('sha512', $payload, $secretKey) : '';
+        if (empty($secretKey) || empty($signature) || ! hash_equals($computedSignature, (string) $signature)) {
             return response()->json(['message' => 'Invalid signature'], 400);
         }
 

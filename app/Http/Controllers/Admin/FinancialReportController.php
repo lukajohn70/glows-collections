@@ -99,7 +99,7 @@ class FinancialReportController extends Controller
             ]);
 
             foreach ($invoices as $inv) {
-                fputcsv($handle, [
+                fputcsv($handle, array_map([$this, 'sanitizeCsvCell'], [
                     $inv->invoice_number,
                     $inv->order?->order_number ?? 'N/A',
                     $inv->customer_name,
@@ -115,12 +115,28 @@ class FinancialReportController extends Controller
                     strtoupper($inv->status),
                     $inv->issue_date ? $inv->issue_date->format('Y-m-d') : '',
                     $inv->due_date ? $inv->due_date->format('Y-m-d') : '',
-                ]);
+                ]));
             }
 
             fclose($handle);
         };
 
         return response()->stream($callback, 200, $headers);
+    }
+
+    /**
+     * Neutralize spreadsheet formula injection characters in CSV exports.
+     */
+    protected function sanitizeCsvCell(mixed $value): mixed
+    {
+        if (! is_string($value) || $value === '') {
+            return $value;
+        }
+
+        if (in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'" . $value;
+        }
+
+        return $value;
     }
 }

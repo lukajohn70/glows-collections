@@ -17,7 +17,7 @@ test('unauthorized users cannot access inventory ledger', function () {
 });
 
 test('admin can view inventory ledger and executive metrics', function () {
-    $admin = User::factory()->create(['email' => 'admin@glowscollections.com']);
+    $admin = User::factory()->admin()->create(['email' => 'admin@glowscollections.com']);
 
     $category = Category::firstOrCreate(['slug' => 'womens-wear'], [
         'name' => "Women's Fashion",
@@ -57,7 +57,7 @@ test('admin can view inventory ledger and executive metrics', function () {
 });
 
 test('admin can view stock movements tab with audit logs', function () {
-    $admin = User::factory()->create(['email' => 'admin@glowscollections.com']);
+    $admin = User::factory()->admin()->create(['email' => 'admin@glowscollections.com']);
 
     $category = Category::firstOrCreate(['slug' => 'fabrics'], [
         'name' => "Fabrics & Textiles",
@@ -105,7 +105,7 @@ test('admin can view stock movements tab with audit logs', function () {
 });
 
 test('admin can execute quick stock adjustment and it logs in audit trail', function () {
-    $admin = User::factory()->create(['email' => 'admin@glowscollections.com']);
+    $admin = User::factory()->admin()->create(['email' => 'admin@glowscollections.com']);
 
     $category = Category::firstOrCreate(['slug' => 'womens-wear'], [
         'name' => "Women's Fashion",
@@ -177,7 +177,7 @@ test('admin can execute quick stock adjustment and it logs in audit trail', func
 });
 
 test('quick stock adjustment requires valid inputs', function () {
-    $admin = User::factory()->create(['email' => 'admin@glowscollections.com']);
+    $admin = User::factory()->admin()->create(['email' => 'admin@glowscollections.com']);
 
     $response = $this->actingAs($admin)->post(route('admin.inventory.adjust'), [
         'product_variant_id' => 999999,

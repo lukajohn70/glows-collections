@@ -91,7 +91,11 @@ class InvoiceController extends Controller
             ->where('uuid', $uuid)
             ->firstOrFail();
 
-        $email = $request->input('email') ?: $invoice->customer_email;
+        $validated = $request->validate([
+            'email' => 'nullable|email|max:255',
+        ]);
+
+        $email = $validated['email'] ?? $invoice->customer_email;
 
         if (empty($email)) {
             return back()->with('error', 'Please provide a valid recipient email address.');
@@ -102,7 +106,7 @@ class InvoiceController extends Controller
             return back()->with('success', "Invoice PDF successfully sent to {$email}!");
         } catch (\Throwable $e) {
             Log::error("Failed to email invoice: {$e->getMessage()}");
-            return back()->with('error', "Could not send email: {$e->getMessage()}");
+            return back()->with('error', 'Could not dispatch the invoice email at this time. Please retry or download the PDF directly.');
         }
     }
 }

@@ -261,7 +261,7 @@ export default function Index({ products, categories, filters }: ProductsIndexPr
                           <a
                             href={`/shop/${p.slug}`}
                             target="_blank"
-                            rel="noreferrer"
+                            rel="noopener noreferrer"
                             className="text-gray-400 hover:text-brand-emerald-700 inline-flex items-center text-xs"
                             title="Preview on Storefront"
                           >

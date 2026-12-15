@@ -4,6 +4,9 @@ import forms from '@tailwindcss/forms';
 /** @type {import('tailwindcss').Config} */
 export default {
     darkMode: ['class'],
+    future: {
+        hoverOnlyWhenSupported: true,
+    },
     content: [
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
         './storage/framework/views/*.php',
@@ -32,6 +35,7 @@ export default {
                         700: '#063B22',
                         800: '#05331E',
                         900: '#032113',
+                        950: '#021A0E',
                     },
                     gold: {
                         DEFAULT: '#C5A059',
@@ -94,6 +98,11 @@ export default {
                 lg: 'var(--radius)',
                 md: 'calc(var(--radius) - 2px)',
                 sm: 'calc(var(--radius) - 4px)',
+            },
+            transitionTimingFunction: {
+                'ease-out-expo': 'var(--ease-out)',
+                'ease-in-out-expo': 'var(--ease-in-out)',
+                drawer: 'var(--ease-drawer)',
             },
         },
     },

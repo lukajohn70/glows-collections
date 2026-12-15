@@ -29,6 +29,9 @@ class DatabaseSeeder extends Seeder
                 'email_verified_at' => now(),
             ]
         );
+        if (! $admin->is_admin) {
+            $admin->forceFill(['is_admin' => true])->save();
+        }
 
         // 2. Nigerian Shipping Zones
         $zones = [

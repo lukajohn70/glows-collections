@@ -73,17 +73,15 @@ export default function NotificationBell() {
         type="button"
         onClick={() => {
           setIsOpen(!isOpen);
-          if (!isOpen && unreadCount > 0) {
-            // markAllAsRead(); // user opened
-          }
         }}
-        className="text-brand-charcoal hover:text-brand-emerald-700 transition p-1 relative focus:outline-none"
+        className="text-brand-charcoal hover:text-brand-emerald-700 transition-colors p-1 relative rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-emerald-500"
         aria-label="Activity & Notifications"
+        aria-expanded={isOpen}
         title="In-app notifications"
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 bg-brand-emerald-700 text-white text-[10px] font-bold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center shadow">
+          <span className="absolute -top-1 -right-1 bg-brand-emerald-700 text-white text-[10px] font-bold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center shadow tabular-nums">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
@@ -91,7 +89,7 @@ export default function NotificationBell() {
 
       {/* Notification Dropdown Panel */}
       {isOpen && (
-        <div className="absolute right-0 mt-3 w-80 sm:w-96 bg-white/98 backdrop-blur-md rounded-2xl shadow-2xl border border-brand-gold/30 z-50 overflow-hidden text-brand-charcoal animate-in fade-in zoom-in-95 duration-200">
+        <div className="absolute right-0 mt-3 w-[min(22rem,calc(100vw-2rem))] sm:w-96 bg-white/98 backdrop-blur-md rounded-2xl shadow-2xl border border-brand-gold/30 z-50 overflow-hidden text-brand-charcoal gc-popover-tr">
           {/* Header */}
           <div className="px-4 py-3 bg-brand-cream/70 border-b border-brand-gold/20 flex items-center justify-between">
             <div className="flex items-center space-x-2">
@@ -118,8 +116,10 @@ export default function NotificationBell() {
                   </button>
                 )}
                 <button
+                  type="button"
                   onClick={() => clearHistory()}
-                  className="text-gray-400 hover:text-rose-600 transition p-1"
+                  className="text-gray-500 hover:text-rose-600 transition-colors p-1"
+                  aria-label="Clear notification history"
                   title="Clear notification history"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -129,7 +129,7 @@ export default function NotificationBell() {
           </div>
 
           {/* Body List */}
-          <div className="max-h-80 overflow-y-auto divide-y divide-gray-100">
+          <div className="max-h-80 overflow-y-auto overscroll-contain divide-y divide-gray-100">
             {notifications.length === 0 ? (
               <div className="py-10 px-4 text-center space-y-2">
                 <Sparkles className="w-8 h-8 text-brand-gold mx-auto opacity-70" />

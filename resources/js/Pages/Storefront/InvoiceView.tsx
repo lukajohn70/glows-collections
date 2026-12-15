@@ -209,7 +209,7 @@ export default function InvoiceView({ invoice, bankDetails }: InvoiceViewProps) 
             <a
               href={`/invoices/${invoice.uuid}/pdf`}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center justify-center h-10 px-3.5 rounded-md border border-brand-emerald-500 bg-white text-xs font-semibold text-brand-emerald-700 hover:bg-brand-emerald-50 transition shadow-sm"
             >
               <Download className="w-4 h-4 mr-1.5" />
@@ -377,25 +377,29 @@ export default function InvoiceView({ invoice, bankDetails }: InvoiceViewProps) 
             </div>
 
             {/* Payment Method Switcher */}
-            <div className="flex space-x-4 border-b">
+            <div className="flex flex-wrap gap-4 border-b" role="tablist" aria-label="Payment method">
               <button
                 type="button"
+                role="tab"
+                aria-selected={activeTab === "bank"}
                 onClick={() => setActiveTab("bank")}
-                className={`pb-3 text-xs uppercase tracking-wider font-semibold border-b-2 transition ${
+                className={`pb-3 text-xs uppercase tracking-wider font-semibold border-b-2 transition-colors ${
                   activeTab === "bank"
                     ? "border-brand-emerald-600 text-brand-emerald-700"
-                    : "border-transparent text-gray-400 hover:text-gray-600"
+                    : "border-transparent text-gray-500 hover:text-gray-700"
                 }`}
               >
                 1. Direct Bank Transfer & Proof Submission
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={activeTab === "paystack"}
                 onClick={() => setActiveTab("paystack")}
-                className={`pb-3 text-xs uppercase tracking-wider font-semibold border-b-2 transition ${
+                className={`pb-3 text-xs uppercase tracking-wider font-semibold border-b-2 transition-colors ${
                   activeTab === "paystack"
                     ? "border-brand-emerald-600 text-brand-emerald-700"
-                    : "border-transparent text-gray-400 hover:text-gray-600"
+                    : "border-transparent text-gray-500 hover:text-gray-700"
                 }`}
               >
                 2. Instant Online Paystack
@@ -443,29 +447,32 @@ export default function InvoiceView({ invoice, bankDetails }: InvoiceViewProps) 
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                       <div>
-                        <label className="block text-[11px] text-gray-600 font-medium mb-1">
+                        <label htmlFor="bank-amount" className="block text-[11px] text-gray-600 font-medium mb-1">
                           Amount Transferred (₦) *
                         </label>
                         <input
+                          id="bank-amount"
                           type="number"
+                          inputMode="decimal"
                           step="0.01"
                           required
                           value={data.amount_submitted}
                           onChange={(e) => setData("amount_submitted", e.target.value)}
-                          className="w-full text-xs rounded-md border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
+                          className="w-full text-base sm:text-xs rounded-md border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500 tabular-nums"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-[11px] text-gray-600 font-medium mb-1">
+                        <label htmlFor="bank-transfer-date" className="block text-[11px] text-gray-600 font-medium mb-1">
                           Transfer Date *
                         </label>
                         <input
+                          id="bank-transfer-date"
                           type="date"
                           required
                           value={data.transfer_date}
                           onChange={(e) => setData("transfer_date", e.target.value)}
-                          className="w-full text-xs rounded-md border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
+                          className="w-full text-base sm:text-xs rounded-md border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
                         />
                       </div>
 
@@ -553,7 +560,7 @@ export default function InvoiceView({ invoice, bankDetails }: InvoiceViewProps) 
         ) : (
           /* When Fully Paid: Official Receipt Available */
           <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-8 text-center space-y-4 mb-12">
-            <div className="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto gc-paid-badge">
               <CheckCircle className="w-8 h-8" />
             </div>
             <h3 className="text-xl font-serif font-bold text-emerald-900">
@@ -577,21 +584,21 @@ export default function InvoiceView({ invoice, bankDetails }: InvoiceViewProps) 
 
             <div className="divide-y divide-gray-100 text-xs">
               {invoice.receipts.map((rec) => (
-                <div key={rec.id} className="py-3 flex items-center justify-between gap-4">
-                  <div>
-                    <div className="font-mono font-bold text-brand-charcoal">
+                <div key={rec.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <div className="font-mono font-bold text-brand-charcoal [overflow-wrap:anywhere]">
                       {rec.receipt_number}
                     </div>
-                    <div className="text-[11px] text-gray-400">
+                    <div className="text-[11px] text-gray-500">
                       Issued on {new Date(rec.issued_at).toLocaleDateString("en-NG", { dateStyle: "medium" })}
                     </div>
                   </div>
-                  <div className="flex items-center space-x-4">
-                    <div className="text-right">
-                      <div className="font-bold text-emerald-700 text-sm">
+                  <div className="flex items-center justify-between sm:justify-end space-x-4 shrink-0">
+                    <div className="text-left sm:text-right">
+                      <div className="font-bold text-emerald-700 text-sm tabular-nums">
                         {formatNaira(rec.amount_received)}
                       </div>
-                      <div className="text-[10px] text-gray-400">
+                      <div className="text-[10px] text-gray-500 tabular-nums">
                         Balance Remaining: {formatNaira(rec.balance_remaining)}
                       </div>
                     </div>

@@ -15,13 +15,13 @@ interface StorefrontLayoutProps {
 function InertiaFlashToastListener() {
   const { flash } = usePage<PageProps>().props;
   const { notify } = useNotification();
-  const lastFlashRef = useRef<string | null>(null);
+  const lastFlashObjRef = useRef<PageProps["flash"] | null>(null);
 
   useEffect(() => {
-    if (!flash) return;
+    if (!flash || flash === lastFlashObjRef.current) return;
+    lastFlashObjRef.current = flash;
 
-    if (flash.success && flash.success !== lastFlashRef.current) {
-      lastFlashRef.current = flash.success;
+    if (flash.success) {
       const isCart =
         flash.success.toLowerCase().includes("bag") ||
         flash.success.toLowerCase().includes("cart");
@@ -34,8 +34,7 @@ function InertiaFlashToastListener() {
       });
     }
 
-    if (flash.error && flash.error !== lastFlashRef.current) {
-      lastFlashRef.current = flash.error;
+    if (flash.error) {
       notify({
         type: "error",
         title: "Attention",
@@ -56,7 +55,7 @@ export default function StorefrontLayout({
     cartCount !== undefined ? cartCount : (pageProps.cartCount ?? 0);
 
   return (
-    <div className="min-h-screen flex flex-col bg-brand-cream/30 selection:bg-brand-gold selection:text-brand-charcoal">
+    <div className="min-h-[100dvh] flex flex-col bg-brand-cream/30 selection:bg-brand-gold selection:text-brand-charcoal">
       <InertiaFlashToastListener />
       <AnnouncementBar />
       <Navbar cartCount={effectiveCartCount} />

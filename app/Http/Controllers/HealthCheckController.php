@@ -18,6 +18,8 @@ class HealthCheckController extends Controller
         $checks = [];
         $overallHealthy = true;
 
+        $showDetails = app()->environment(['local', 'testing']);
+
         // 1. Database Connectivity & Ping Latency
         try {
             $dbStart = microtime(true);
@@ -26,13 +28,13 @@ class HealthCheckController extends Controller
             $checks['database'] = [
                 'status' => 'healthy',
                 'latency_ms' => $dbLatencyMs,
-                'connection' => config('database.default'),
+                ...($showDetails ? ['connection' => config('database.default')] : []),
             ];
         } catch (\Throwable $e) {
             $overallHealthy = false;
             $checks['database'] = [
                 'status' => 'unhealthy',
-                'error' => $e->getMessage(),
+                ...($showDetails ? ['error' => $e->getMessage()] : []),
             ];
         }
 
@@ -45,13 +47,13 @@ class HealthCheckController extends Controller
 
             $checks['cache'] = [
                 'status' => $cachedVal === 'ok' ? 'healthy' : 'degraded',
-                'driver' => config('cache.default'),
+                ...($showDetails ? ['driver' => config('cache.default')] : []),
             ];
         } catch (\Throwable $e) {
             $overallHealthy = false;
             $checks['cache'] = [
                 'status' => 'unhealthy',
-                'error' => $e->getMessage(),
+                ...($showDetails ? ['error' => $e->getMessage()] : []),
             ];
         }
 
@@ -64,27 +66,29 @@ class HealthCheckController extends Controller
 
             $checks['storage'] = [
                 'status' => $storageOk ? 'healthy' : 'unhealthy',
-                'disk' => config('filesystems.default'),
+                ...($showDetails ? ['disk' => config('filesystems.default')] : []),
             ];
         } catch (\Throwable $e) {
             $overallHealthy = false;
             $checks['storage'] = [
                 'status' => 'unhealthy',
-                'error' => $e->getMessage(),
+                ...($showDetails ? ['error' => $e->getMessage()] : []),
             ];
         }
 
-        // 4. Memory & Runtime Telemetry
+        // 4. Memory & Runtime Telemetry (omit version/driver internals in production)
         $memoryUsageMb = round(memory_get_usage(true) / 1024 / 1024, 2);
         $memoryPeakMb = round(memory_get_peak_usage(true) / 1024 / 1024, 2);
 
         $checks['runtime'] = [
-            'php_version' => PHP_VERSION,
-            'laravel_version' => app()->version(),
             'environment' => config('app.env'),
-            'debug_mode' => config('app.debug'),
             'memory_usage_mb' => $memoryUsageMb,
             'memory_peak_mb' => $memoryPeakMb,
+            ...($showDetails ? [
+                'php_version' => PHP_VERSION,
+                'laravel_version' => app()->version(),
+                'debug_mode' => config('app.debug'),
+            ] : []),
         ];
 
         $totalDurationMs = round((microtime(true) - $startTime) * 1000, 2);

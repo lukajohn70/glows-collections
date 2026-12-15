@@ -154,7 +154,7 @@ export default function InvoicesIndex({ invoices, filters }: InvoicesIndexProps)
                       <a
                         href={`/invoices/${inv.uuid}/pdf`}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="text-gray-400 hover:text-gray-700 font-medium"
                       >
                         PDF

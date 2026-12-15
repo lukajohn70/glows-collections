@@ -58,13 +58,48 @@ test('regular customer users are forbidden (403) from accessing admin routes', f
 });
 
 test('verified administrators can access all admin command center modules', function () {
-    $admin = User::factory()->create([
+    $admin = User::factory()->admin()->create([
         'email' => 'finance@glowscollections.com',
     ]);
 
     $response = $this->actingAs($admin)->get(route('admin.dashboard'));
     $response->assertOk();
     $response->assertInertia(fn ($page) => $page->component('Admin/Dashboard'));
+});
+
+test('registering with a glowscollections.com email does not grant admin access', function () {
+    $response = $this->post('/register', [
+        'name' => 'Attacker User',
+        'email' => 'attacker@glowscollections.com',
+        'password' => 'StrongPass123!',
+        'password_confirmation' => 'StrongPass123!',
+    ]);
+
+    $response->assertRedirect(route('dashboard'));
+    $attacker = User::where('email', 'attacker@glowscollections.com')->firstOrFail();
+    expect($attacker->isAdmin())->toBeFalse();
+
+    $this->actingAs($attacker)->get(route('admin.dashboard'))->assertForbidden();
+});
+
+test('paystack webhook rejects missing or invalid signature even without secret key', function () {
+    $response = $this->postJson(route('paystack.webhook'), [
+        'event' => 'charge.success',
+        'data' => ['reference' => 'FAKE-REF', 'amount' => 500000],
+    ]);
+
+    $response->assertStatus(400);
+});
+
+test('security headers include OWASP headers, CSP nonce, and X-XSS-Protection disabled', function () {
+    $response = $this->get(route('home'));
+
+    $response->assertOk();
+    $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+    $response->assertHeader('X-Content-Type-Options', 'nosniff');
+    $response->assertHeader('X-XSS-Protection', '0');
+    $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    expect($response->headers->get('Content-Security-Policy'))->toContain("script-src 'self' 'nonce-");
 });
 
 test('official verified payment receipt PDF can be generated and downloaded', function () {

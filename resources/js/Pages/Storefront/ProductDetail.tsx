@@ -226,11 +226,17 @@ export default function ProductDetail({ product, relatedProducts, savedMeasureme
         {/* Product Details Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           {/* Left: Product Images */}
-          <div className="lg:col-span-6 space-y-4">
+          <div className="lg:col-span-6 space-y-4 min-w-0">
             <div className="aspect-[3/4] rounded-2xl overflow-hidden bg-gray-50 border border-brand-gold/20 shadow-md">
               <img
                 src={product.primary_image || "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1000&q=80"}
                 alt={product.name}
+                fetchPriority="high"
+                loading="eager"
+                decoding="sync"
+                onError={(e) => {
+                  e.currentTarget.src = "/images/icon-sm.png";
+                }}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -396,15 +402,15 @@ export default function ProductDetail({ product, relatedProducts, savedMeasureme
                 </div>
 
                 {tailoringMode === "bespoke" && (
-                  <div className="bg-[#FAF8F5] border border-brand-gold/30 rounded-xl p-4 space-y-3">
-                    <div className="flex items-center justify-between">
+                  <div className="bg-[#FAF8F5] border border-brand-gold/30 rounded-xl p-4 space-y-3 gc-panel-reveal">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="text-xs font-bold text-brand-charcoal flex items-center">
-                        <Ruler className="w-3.5 h-3.5 mr-1.5 text-brand-gold" />
+                        <Ruler className="w-3.5 h-3.5 mr-1.5 text-brand-gold shrink-0" />
                         <span>Tailoring Measurement Profile</span>
                       </div>
                       <Link
                         href="/customer/measurements"
-                        className="text-[11px] text-brand-emerald-700 hover:underline font-semibold"
+                        className="text-[11px] text-brand-emerald-700 hover:underline font-semibold shrink-0"
                       >
                         Manage Profiles →
                       </Link>
@@ -569,9 +575,9 @@ export default function ProductDetail({ product, relatedProducts, savedMeasureme
                   href={whatsappInquiryUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center space-x-2 px-6 py-3 rounded-md bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs uppercase font-semibold tracking-wider transition shadow-md"
+                  className="flex items-center justify-center space-x-2 px-6 py-3 rounded-md bg-[#15803D] hover:bg-[#166534] text-white text-xs uppercase font-semibold tracking-wider transition-colors active:scale-[0.98] shadow-md"
                 >
-                  <MessageCircle className="w-4 h-4" />
+                  <MessageCircle className="w-4 h-4 shrink-0" />
                   <span>Order on WhatsApp</span>
                 </a>
               </div>
@@ -590,15 +596,15 @@ export default function ProductDetail({ product, relatedProducts, savedMeasureme
                     category: product.category,
                   })
                 }
-                className={`w-full flex items-center justify-center space-x-2 py-2.5 px-4 rounded-lg border text-xs font-semibold uppercase tracking-wider transition shadow-sm ${
+                className={`w-full flex items-center justify-center space-x-2 py-2.5 px-4 rounded-lg border text-xs font-semibold uppercase tracking-wider transition-[transform,color,background-color,border-color] duration-150 ease-ease-out-expo active:scale-[0.97] shadow-sm ${
                   isSaved
                     ? "bg-rose-50 border-rose-300 text-rose-700 hover:bg-rose-100"
                     : "bg-white border-gray-200 text-brand-charcoal hover:bg-gray-50 hover:border-gray-300"
                 }`}
               >
                 <Heart
-                  className={`w-4 h-4 transition-transform active:scale-125 ${
-                    isSaved ? "fill-rose-500 text-rose-500" : "text-gray-400"
+                  className={`w-4 h-4 transition-colors ${
+                    isSaved ? "fill-rose-500 text-rose-500" : "text-gray-500"
                   }`}
                 />
                 <span>{isSaved ? "Saved in Your Wishlist" : "Save to Wishlist"}</span>
@@ -644,24 +650,30 @@ export default function ProductDetail({ product, relatedProducts, savedMeasureme
 
       {/* Ad-Hoc / Custom Tailoring Measurements Modal */}
       {showCustomModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6 sm:p-8 my-8 relative border border-gray-100 max-h-[90vh] overflow-y-auto">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="bespoke-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto overscroll-contain"
+        >
+          <div className="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6 sm:p-8 my-4 sm:my-8 relative border border-gray-100 max-h-[90dvh] overflow-y-auto overscroll-contain gc-panel-reveal">
             <button
+              type="button"
               onClick={() => setShowCustomModal(false)}
-              className="absolute top-6 right-6 text-gray-400 hover:text-gray-600 transition"
+              className="absolute top-6 right-6 text-gray-500 hover:text-gray-700 transition-colors p-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-emerald-500"
               aria-label="Close"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <div className="mb-6">
-              <div className="flex items-center space-x-2 text-xs uppercase tracking-widest text-brand-gold-600 font-bold mb-1">
-                <Scissors className="w-4 h-4 text-brand-gold" />
+            <div className="mb-6 pr-8">
+              <div className="flex items-center space-x-2 text-xs uppercase tracking-widest text-brand-gold-700 font-bold mb-1">
+                <Scissors className="w-4 h-4 text-brand-gold shrink-0" />
                 <span>Bespoke Made-to-Measure</span>
               </div>
-              <h3 className="text-xl font-serif font-bold text-brand-charcoal">
+              <h2 id="bespoke-modal-title" className="text-xl font-serif font-bold text-brand-charcoal">
                 Custom Tailoring Measurements
-              </h3>
+              </h2>
               <p className="text-xs text-gray-500 mt-1">
                 Enter your bespoke body specifications for this piece. Our Kaduna master tailors will cut and finish the garment accordingly.
               </p>
@@ -708,7 +720,7 @@ export default function ProductDetail({ product, relatedProducts, savedMeasureme
                 <div className="text-[11px] font-bold uppercase tracking-wider text-brand-emerald-800 mb-2">
                   Upper Body ({adHocForm.unit})
                 </div>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   <div>
                     <label className="block text-[10px] text-gray-500">Chest / Bust</label>
                     <input
@@ -750,7 +762,7 @@ export default function ProductDetail({ product, relatedProducts, savedMeasureme
                 <div className="text-[11px] font-bold uppercase tracking-wider text-brand-emerald-800 mb-2">
                   Waist & Garment Lengths ({adHocForm.unit})
                 </div>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   <div>
                     <label className="block text-[10px] text-gray-500">Waist</label>
                     <input

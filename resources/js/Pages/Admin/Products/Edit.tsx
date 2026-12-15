@@ -233,7 +233,7 @@ export default function Edit({ product, categories, collections }: EditProductPr
           <a
             href={`/shop/${product.slug}`}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="inline-flex items-center text-xs font-semibold text-brand-emerald-800 bg-white border border-brand-emerald-300 px-3 py-1.5 rounded-md hover:bg-brand-emerald-50 transition shadow-sm"
           >
             <ExternalLink className="w-3.5 h-3.5 mr-1" />

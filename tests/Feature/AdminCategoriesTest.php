@@ -17,7 +17,7 @@ test('non-admin users are forbidden from categories', function () {
 });
 
 test('admin can view categories index with product counts', function () {
-    $admin = User::factory()->create(['email' => 'admin@glowscollections.com']);
+    $admin = User::factory()->admin()->create(['email' => 'admin@glowscollections.com']);
 
     Category::create(['name' => 'Test Boubous', 'slug' => 'test-boubous-' . Str::random(4), 'is_active' => true]);
 
@@ -32,7 +32,7 @@ test('admin can view categories index with product counts', function () {
 
 test('admin can create a new category', function () {
     Storage::fake('public');
-    $admin = User::factory()->create(['email' => 'admin@glowscollections.com']);
+    $admin = User::factory()->admin()->create(['email' => 'admin@glowscollections.com']);
 
     $image = UploadedFile::fake()->image('fascinators.jpg', 400, 300);
     $uniqueName = 'Fascinators & Auto-Gele ' . Str::random(4);
@@ -54,7 +54,7 @@ test('admin can create a new category', function () {
 });
 
 test('admin can create a category with an image URL', function () {
-    $admin = User::factory()->create(['email' => 'admin@glowscollections.com']);
+    $admin = User::factory()->admin()->create(['email' => 'admin@glowscollections.com']);
 
     $uniqueName = 'Pleated Skirts ' . Str::random(4);
 
@@ -70,7 +70,7 @@ test('admin can create a category with an image URL', function () {
 });
 
 test('admin can update an existing category', function () {
-    $admin = User::factory()->create(['email' => 'admin@glowscollections.com']);
+    $admin = User::factory()->admin()->create(['email' => 'admin@glowscollections.com']);
     $category = Category::create([
         'name'      => 'Old Category Name ' . Str::random(4),
         'slug'      => 'old-cat-' . Str::random(5),
@@ -89,7 +89,7 @@ test('admin can update an existing category', function () {
 });
 
 test('admin can toggle category active status', function () {
-    $admin = User::factory()->create(['email' => 'admin@glowscollections.com']);
+    $admin = User::factory()->admin()->create(['email' => 'admin@glowscollections.com']);
     $category = Category::create([
         'name'      => 'Toggle Cat ' . Str::random(4),
         'slug'      => 'toggle-cat-' . Str::random(5),
@@ -109,7 +109,7 @@ test('admin can toggle category active status', function () {
 });
 
 test('category creation validates required name field', function () {
-    $admin = User::factory()->create(['email' => 'admin@glowscollections.com']);
+    $admin = User::factory()->admin()->create(['email' => 'admin@glowscollections.com']);
     $this->actingAs($admin)
         ->post(route('admin.categories.store'), ['name' => ''])
         ->assertSessionHasErrors(['name']);

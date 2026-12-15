@@ -19,7 +19,7 @@ test('unauthorized users cannot access admin products management', function () {
 });
 
 test('admin can view products index with metrics', function () {
-    $admin = User::factory()->create(['email' => 'admin@glowscollections.com']);
+    $admin = User::factory()->admin()->create(['email' => 'admin@glowscollections.com']);
 
     $response = $this->actingAs($admin)->get(route('admin.products.index'));
     $response->assertOk();
@@ -27,7 +27,7 @@ test('admin can view products index with metrics', function () {
 });
 
 test('admin can view product creation page', function () {
-    $admin = User::factory()->create(['email' => 'admin@glowscollections.com']);
+    $admin = User::factory()->admin()->create(['email' => 'admin@glowscollections.com']);
 
     $response = $this->actingAs($admin)->get(route('admin.products.create'));
     $response->assertOk();
@@ -37,7 +37,7 @@ test('admin can view product creation page', function () {
 test('admin can create a new product with multi-image uploads and variants', function () {
     Storage::fake('public');
 
-    $admin = User::factory()->create(['email' => 'admin@glowscollections.com']);
+    $admin = User::factory()->admin()->create(['email' => 'admin@glowscollections.com']);
 
     $category = Category::firstOrCreate(['slug' => 'womens-wear'], [
         'name' => "Women's Fashion",
@@ -108,7 +108,7 @@ test('admin can create a new product with multi-image uploads and variants', fun
 });
 
 test('admin can toggle product active status', function () {
-    $admin = User::factory()->create(['email' => 'admin@glowscollections.com']);
+    $admin = User::factory()->admin()->create(['email' => 'admin@glowscollections.com']);
 
     $product = Product::create([
         'name' => 'Fascinator Crown',
@@ -133,7 +133,7 @@ test('admin can toggle product active status', function () {
 });
 
 test('admin can view product edit page and update product with variant stock adjustment', function () {
-    $admin = User::factory()->create(['email' => 'admin@glowscollections.com']);
+    $admin = User::factory()->admin()->create(['email' => 'admin@glowscollections.com']);
 
     $category = Category::firstOrCreate(['slug' => 'womens-wear'], [
         'name' => "Women's Fashion",

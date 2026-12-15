@@ -109,7 +109,7 @@ test('customer can redeem loyalty points for shopping bag discount', function ()
 
 test('admin can create promotional coupon and toggle status', function () {
     $admin = User::where('email', 'admin@glowscollections.com')->first()
-        ?: User::factory()->create(['email' => 'admin2@glowscollections.com']);
+        ?: User::factory()->admin()->create(['email' => 'admin2@glowscollections.com']);
 
     $response = $this->actingAs($admin)->post(route('admin.coupons.store'), [
         'code' => 'AREWA2026',

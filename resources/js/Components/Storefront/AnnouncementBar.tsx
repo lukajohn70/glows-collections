@@ -11,7 +11,7 @@ export default function AnnouncementBar() {
         </div>
 
         <div className="flex items-center space-x-1.5 mx-auto sm:mx-0">
-          <Sparkles className="w-3.5 h-3.5 text-brand-gold animate-pulse" />
+          <Sparkles className="w-3.5 h-3.5 text-brand-gold shrink-0" />
           <span className="font-medium tracking-wide text-brand-cream">
             Timeless Elegance, Beautifully Crafted &bull; New Festive Collections In Stock
           </span>
@@ -22,7 +22,7 @@ export default function AnnouncementBar() {
           <a
             href="https://wa.me/2348078043667"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="hover:underline font-semibold"
           >
             Tel / WhatsApp: 08078043667

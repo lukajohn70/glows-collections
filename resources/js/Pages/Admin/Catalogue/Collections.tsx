@@ -366,7 +366,7 @@ export default function Collections({ collections }: CollectionsProps) {
                     <a
                       href={`/shop?collection=${col.slug}`}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="text-gray-400 hover:text-brand-emerald-700 transition p-1"
                       title="Preview on storefront"
                     >

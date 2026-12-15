@@ -34,24 +34,24 @@ Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
 Route::patch('/cart/{key}', [CartController::class, 'update'])->name('cart.update');
 Route::delete('/cart/{key}', [CartController::class, 'destroy'])->name('cart.destroy');
-Route::post('/cart/coupon', [CartController::class, 'applyCoupon'])->name('cart.coupon.apply');
+Route::post('/cart/coupon', [CartController::class, 'applyCoupon'])->middleware('throttle:15,1')->name('cart.coupon.apply');
 Route::delete('/cart/coupon', [CartController::class, 'removeCoupon'])->name('cart.coupon.remove');
 Route::post('/cart/loyalty', [CartController::class, 'applyLoyalty'])->name('cart.loyalty.apply');
 Route::delete('/cart/loyalty', [CartController::class, 'removeLoyalty'])->name('cart.loyalty.remove');
 
 // Checkout
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
-Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
 
 // Invoices & Receipts (Secure guest & user access)
 Route::get('/invoices/{uuid}', [InvoiceController::class, 'show'])->name('invoices.show');
-Route::get('/invoices/{uuid}/pdf', [InvoiceController::class, 'downloadPdf'])->name('invoices.pdf');
-Route::post('/invoices/{uuid}/email', [InvoiceController::class, 'emailPdf'])->name('invoices.email');
-Route::get('/receipts/{receiptNumber}/pdf', [InvoiceController::class, 'downloadReceiptPdf'])->name('receipts.pdf');
-Route::post('/invoices/{uuid}/bank-transfer', [BankTransferSubmissionController::class, 'store'])->name('invoices.bank_transfer');
+Route::get('/invoices/{uuid}/pdf', [InvoiceController::class, 'downloadPdf'])->middleware('throttle:30,1')->name('invoices.pdf');
+Route::post('/invoices/{uuid}/email', [InvoiceController::class, 'emailPdf'])->middleware('throttle:10,1')->name('invoices.email');
+Route::get('/receipts/{receiptNumber}/pdf', [InvoiceController::class, 'downloadReceiptPdf'])->middleware('throttle:20,1')->name('receipts.pdf');
+Route::post('/invoices/{uuid}/bank-transfer', [BankTransferSubmissionController::class, 'store'])->middleware('throttle:10,1')->name('invoices.bank_transfer');
 
 // Public Order Tracking (Guests & Clients)
-Route::get('/orders/track', [OrderTrackingController::class, 'index'])->name('orders.track');
+Route::get('/orders/track', [OrderTrackingController::class, 'index'])->middleware('throttle:20,1')->name('orders.track');
 Route::get('/orders/track/{uuid}', [OrderTrackingController::class, 'show'])->name('orders.track.show');
 
 // Wishlist
@@ -70,7 +70,7 @@ Route::get('/terms-and-conditions', [InfoPageController::class, 'terms'])->name(
 Route::get('/health', \App\Http\Controllers\HealthCheckController::class)->name('health');
 
 // Paystack Online Payment Integration
-Route::get('/paystack/initialize/{invoiceUuid}', [PaystackController::class, 'initialize'])->name('paystack.initialize');
+Route::get('/paystack/initialize/{invoiceUuid}', [PaystackController::class, 'initialize'])->middleware('throttle:15,1')->name('paystack.initialize');
 Route::get('/paystack/callback', [PaystackController::class, 'callback'])->name('paystack.callback');
 Route::get('/paystack/simulate', [PaystackController::class, 'simulate'])->name('paystack.simulate');
 Route::post('/webhooks/paystack', [PaystackController::class, 'webhook'])->name('paystack.webhook');

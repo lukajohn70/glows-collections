@@ -10,21 +10,21 @@ export default function WhatsAppConciergeButton() {
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${defaultMessage}`;
 
   return (
-    <div className="fixed bottom-6 right-6 z-40 flex flex-col items-end">
+    <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-[calc(1rem+env(safe-area-inset-right))] sm:bottom-6 sm:right-6 z-40 flex flex-col items-end">
       {/* Floating Card Popup if opened */}
       {isOpen && (
-        <div className="mb-3 w-72 sm:w-80 bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-200">
+        <div className="mb-3 w-[min(20rem,calc(100vw-2rem))] max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain bg-white rounded-xl shadow-2xl border border-gray-200 gc-popover-br">
           <div className="bg-[#0A5C36] text-white p-4 flex items-center justify-between border-b-2 border-[#C5A059]">
             <div className="flex items-center space-x-2.5">
-              <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center shrink-0">
                 <MessageCircle className="w-4 h-4 text-[#C5A059]" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="text-xs font-serif font-bold uppercase tracking-wider">
                   Kaduna Atelier Concierge
                 </div>
                 <div className="text-[10px] text-emerald-200 flex items-center">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1 animate-pulse" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 shrink-0" />
                   Available on WhatsApp
                 </div>
               </div>
@@ -32,8 +32,8 @@ export default function WhatsAppConciergeButton() {
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="text-white/70 hover:text-white p-1 rounded transition"
-              aria-label="Close"
+              className="text-white/80 hover:text-white p-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 transition-colors shrink-0"
+              aria-label="Close concierge card"
             >
               <X className="w-4 h-4" />
             </button>
@@ -50,9 +50,9 @@ export default function WhatsAppConciergeButton() {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#25D366] hover:bg-[#1EBE5D] text-white font-semibold tracking-wide text-xs transition shadow-md"
+              className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white font-semibold tracking-wide text-xs transition-colors shadow-md active:scale-[0.98]"
             >
-              <MessageCircle className="w-4 h-4 mr-1.5" />
+              <MessageCircle className="w-4 h-4 mr-1.5 shrink-0" />
               Chat on WhatsApp Now
             </a>
           </div>
@@ -69,7 +69,8 @@ export default function WhatsAppConciergeButton() {
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white flex items-center justify-center shadow-2xl transition-transform hover:scale-105 active:scale-95 focus:outline-none focus:ring-4 focus:ring-emerald-200"
+          aria-expanded={isOpen}
+          className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#15803D] hover:bg-[#166534] text-white flex items-center justify-center shadow-2xl transition-transform duration-150 ease-ease-out-expo hover:scale-105 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200"
           aria-label="WhatsApp Concierge"
         >
           {isOpen ? (

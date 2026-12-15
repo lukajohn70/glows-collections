@@ -12,6 +12,7 @@ export interface InAppNotification {
   image?: string;
   timestamp: number;
   read: boolean;
+  exiting?: boolean;
 }
 
 export interface NotifyOptions {
@@ -54,7 +55,15 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   });
 
   const [activeToasts, setActiveToasts] = useState<InAppNotification[]>([]);
-  const lastFlashRef = useRef<string | null>(null);
+  const timersRef = useRef<Map<string, number>>(new Map());
+
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      timers.forEach((timerId) => window.clearTimeout(timerId));
+      timers.clear();
+    };
+  }, []);
 
   // Sync history to localStorage
   useEffect(() => {
@@ -97,14 +106,28 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
     // Auto dismiss toast after duration
     if (duration > 0) {
-      setTimeout(() => {
+      const timerId = window.setTimeout(() => {
+        timersRef.current.delete(id);
         dismissToast(id);
       }, duration);
+      timersRef.current.set(id, timerId);
     }
   };
 
   const dismissToast = (id: string) => {
-    setActiveToasts((prev) => prev.filter((t) => t.id !== id));
+    const existingTimer = timersRef.current.get(id);
+    if (existingTimer) {
+      window.clearTimeout(existingTimer);
+      timersRef.current.delete(id);
+    }
+
+    setActiveToasts((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, exiting: true } : t))
+    );
+
+    window.setTimeout(() => {
+      setActiveToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 250);
   };
 
   const markAsRead = (id: string) => {

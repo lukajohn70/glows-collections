@@ -274,7 +274,7 @@ export default function Show({ order }: OrderShowProps) {
                         <a
                           href={`/admin/shipments/${s.id}/waybill`}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className="inline-flex items-center text-[11px] font-semibold text-brand-emerald-800 bg-white border border-brand-emerald-300 px-2.5 py-1 rounded hover:bg-brand-emerald-50 transition shadow-xs"
                           title="Download printable A4 Dispatch Waybill & Packing Slip"
                         >
@@ -295,7 +295,7 @@ export default function Show({ order }: OrderShowProps) {
                         <a
                           href={getWhatsAppTrackingUrl(s)}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className="inline-flex items-center text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded hover:bg-emerald-100 transition shadow-xs"
                           title="Send dispatch & waybill update via WhatsApp"
                         >

@@ -23,7 +23,7 @@ class BankTransferSubmissionController extends Controller
             'sender_name' => 'required|string|max:255',
             'bank_name' => 'nullable|string|max:100',
             'session_reference' => 'required|string|max:100',
-            'proof_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120', // 5MB max
+            'proof_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf|mimetypes:image/jpeg,image/png,application/pdf|max:5120', // 5MB max
         ]);
 
         $proofPath = null;
@@ -43,8 +43,8 @@ class BankTransferSubmissionController extends Controller
             'verification_status' => 'submitted',
         ]);
 
-        // If associated with an order, mark it in payment_review
-        if ($invoice->order) {
+        // If associated with an early-stage order, mark it in payment_review without regressing fulfilled orders
+        if ($invoice->order && ! in_array($invoice->order->order_status, ['processing', 'dispatched', 'delivered'], true)) {
             $invoice->order->update(['order_status' => 'payment_review']);
         }
 

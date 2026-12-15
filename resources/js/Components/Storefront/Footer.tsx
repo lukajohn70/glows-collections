@@ -5,7 +5,7 @@ import { ShieldCheck, Truck, Clock, Mail, Phone, MapPin } from "lucide-react";
 
 export default function Footer() {
   return (
-    <footer className="bg-brand-charcoal text-white pt-16 pb-8 border-t-4 border-brand-gold">
+    <footer className="bg-brand-charcoal text-white pt-16 pb-24 sm:pb-20 border-t-4 border-brand-gold">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Value Proposition Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pb-12 border-b border-white/10 text-center md:text-left">
@@ -174,8 +174,9 @@ export default function Footer() {
             <form onSubmit={(e) => e.preventDefault()} className="space-y-2">
               <input
                 type="email"
+                aria-label="Email address for Glows Club newsletter"
                 placeholder="Enter your email"
-                className="w-full text-xs px-3 py-2.5 rounded bg-white/10 border border-white/20 text-white placeholder-gray-500 focus:outline-none focus:border-brand-gold"
+                className="w-full text-base sm:text-xs px-3 py-2.5 rounded bg-white/10 border border-white/20 text-white placeholder-gray-400 focus:outline-none focus:border-brand-gold"
               />
               <button
                 type="submit"
@@ -188,7 +189,7 @@ export default function Footer() {
         </div>
 
         {/* Bottom Disclaimer */}
-        <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-[11px] text-gray-500">
+        <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-[11px] text-gray-300">
           <p>© {new Date().getFullYear()} Glows Collections. All rights reserved.</p>
           <div className="flex items-center space-x-4 mt-3 sm:mt-0">
             <span>Powered by Paystack & Direct Bank Transfer</span>

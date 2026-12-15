@@ -20,7 +20,7 @@ export default function Toaster() {
   return (
     <div
       aria-live="polite"
-      className="fixed bottom-5 right-4 sm:right-6 z-50 flex flex-col space-y-3 pointer-events-none max-w-sm sm:max-w-md w-full"
+      className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-[calc(1rem+env(safe-area-inset-right))] sm:bottom-24 sm:right-6 z-50 flex flex-col space-y-3 pointer-events-none max-w-[calc(100vw-2rem)] sm:max-w-md w-full"
     >
       {activeToasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} onDismiss={() => dismissToast(toast.id)} />
@@ -66,16 +66,20 @@ function ToastItem({
     }
   };
 
+  const [imgError, setImgError] = React.useState(false);
+
   return (
     <div
-      className={`pointer-events-auto bg-white/95 backdrop-blur-md rounded-xl border ${getBorderColor()} shadow-2xl p-4 transition-all duration-300 transform translate-y-0 opacity-100 flex items-start space-x-3 text-brand-charcoal ring-1 ring-black/5 hover:shadow-brand-gold/10`}
+      data-exiting={toast.exiting ? "true" : "false"}
+      className={`gc-toast pointer-events-auto bg-white/95 backdrop-blur-md rounded-xl border ${getBorderColor()} shadow-2xl p-4 flex items-start space-x-3 text-brand-charcoal ring-1 ring-black/5`}
       role="status"
     >
       {/* Thumbnail or Category Icon */}
-      {toast.image ? (
+      {toast.image && !imgError ? (
         <img
           src={toast.image}
           alt=""
+          onError={() => setImgError(true)}
           className="w-12 h-14 object-cover rounded-md border border-gray-100 flex-shrink-0 shadow-sm"
         />
       ) : (
@@ -113,8 +117,9 @@ function ToastItem({
 
       {/* Dismiss Button */}
       <button
+        type="button"
         onClick={onDismiss}
-        className="p-1 rounded-md text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition focus:outline-none flex-shrink-0"
+        className="p-1.5 rounded-md text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-emerald-500 flex-shrink-0"
         aria-label="Close notification"
       >
         <X className="w-4 h-4" />

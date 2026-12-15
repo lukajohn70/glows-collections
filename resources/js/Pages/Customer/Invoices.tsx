@@ -110,7 +110,7 @@ export default function Invoices({ invoices }: InvoicesProps) {
                       <a
                         href={`/invoices/${inv.uuid}/pdf`}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="text-gray-400 hover:text-gray-700"
                         title="Download A4 PDF"
                       >

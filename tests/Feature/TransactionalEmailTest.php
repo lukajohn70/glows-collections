@@ -145,7 +145,7 @@ test('customer can trigger invoice email via public invoice link', function () {
 });
 
 test('admin can resend invoice email with PDF attachment', function () {
-    $admin = User::factory()->create(['email' => 'admin@glowscollections.com']);
+    $admin = User::factory()->admin()->create(['email' => 'admin@glowscollections.com']);
 
     $invoice = Invoice::create([
         'uuid' => (string) Str::uuid(),

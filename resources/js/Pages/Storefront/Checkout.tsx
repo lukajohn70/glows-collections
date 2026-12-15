@@ -128,16 +128,19 @@ export default function Checkout({ cart, zones, bankDetails }: CheckoutProps) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-gray-700 mb-1">
+                    <label htmlFor="checkout-name" className="block text-xs font-semibold text-gray-700 mb-1">
                       Full Name *
                     </label>
                     <input
+                      id="checkout-name"
                       type="text"
+                      autoComplete="name"
+                      enterKeyHint="next"
                       required
                       value={data.customer_name}
                       onChange={(e) => setData("customer_name", e.target.value)}
                       placeholder="e.g. Folashade Adeyemi"
-                      className="w-full text-xs rounded-md border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
+                      className="w-full text-base sm:text-xs rounded-md border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
                     />
                     {errors.customer_name && (
                       <p className="text-[11px] text-rose-600 mt-1">{errors.customer_name}</p>
@@ -145,16 +148,22 @@ export default function Checkout({ cart, zones, bankDetails }: CheckoutProps) {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1">
+                    <label htmlFor="checkout-email" className="block text-xs font-semibold text-gray-700 mb-1">
                       Email Address *
                     </label>
                     <input
+                      id="checkout-email"
                       type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      enterKeyHint="next"
                       required
                       value={data.customer_email}
                       onChange={(e) => setData("customer_email", e.target.value)}
                       placeholder="e.g. folashade@example.com"
-                      className="w-full text-xs rounded-md border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
+                      className="w-full text-base sm:text-xs rounded-md border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
                     />
                     {errors.customer_email && (
                       <p className="text-[11px] text-rose-600 mt-1">{errors.customer_email}</p>
@@ -162,16 +171,20 @@ export default function Checkout({ cart, zones, bankDetails }: CheckoutProps) {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1">
+                    <label htmlFor="checkout-phone" className="block text-xs font-semibold text-gray-700 mb-1">
                       Phone Number (WhatsApp Preferred) *
                     </label>
                     <input
+                      id="checkout-phone"
                       type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      enterKeyHint="next"
                       required
                       value={data.customer_phone}
                       onChange={(e) => setData("customer_phone", e.target.value)}
                       placeholder="e.g. 08012345678"
-                      className="w-full text-xs rounded-md border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
+                      className="w-full text-base sm:text-xs rounded-md border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
                     />
                     {errors.customer_phone && (
                       <p className="text-[11px] text-rose-600 mt-1">{errors.customer_phone}</p>
@@ -182,25 +195,26 @@ export default function Checkout({ cart, zones, bankDetails }: CheckoutProps) {
 
               {/* 2. Nationwide Delivery in Nigeria */}
               <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 space-y-4">
-                <div className="flex items-center justify-between border-b pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
                   <h3 className="font-serif text-lg font-medium text-brand-charcoal">
                     2. Nigerian Delivery Address
                   </h3>
                   <div className="flex items-center text-xs text-brand-emerald-700">
-                    <Truck className="w-3.5 h-3.5 mr-1" />
+                    <Truck className="w-3.5 h-3.5 mr-1 shrink-0" />
                     <span>Zone: {currentZone?.name || "Standard Nationwide"}</span>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1">
+                    <label htmlFor="checkout-state" className="block text-xs font-semibold text-gray-700 mb-1">
                       State *
                     </label>
                     <select
+                      id="checkout-state"
                       value={data.delivery_state}
                       onChange={(e) => setData("delivery_state", e.target.value)}
-                      className="w-full text-xs rounded-md border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
+                      className="w-full text-base sm:text-xs rounded-md border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
                     >
                       {NIGERIAN_STATES.map((state) => (
                         <option key={state} value={state}>
@@ -211,29 +225,31 @@ export default function Checkout({ cart, zones, bankDetails }: CheckoutProps) {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1">
+                    <label htmlFor="checkout-lga" className="block text-xs font-semibold text-gray-700 mb-1">
                       LGA (Local Government Area)
                     </label>
                     <input
+                      id="checkout-lga"
                       type="text"
                       value={data.delivery_lga}
                       onChange={(e) => setData("delivery_lga", e.target.value)}
                       placeholder="e.g. Eti-Osa / Ikeja / Municipal"
-                      className="w-full text-xs rounded-md border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
+                      className="w-full text-base sm:text-xs rounded-md border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1">
+                    <label htmlFor="checkout-city" className="block text-xs font-semibold text-gray-700 mb-1">
                       City / Town *
                     </label>
                     <input
+                      id="checkout-city"
                       type="text"
                       required
                       value={data.delivery_city}
                       onChange={(e) => setData("delivery_city", e.target.value)}
                       placeholder="e.g. Lekki Phase 1"
-                      className="w-full text-xs rounded-md border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
+                      className="w-full text-base sm:text-xs rounded-md border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
                     />
                     {errors.delivery_city && (
                       <p className="text-[11px] text-rose-600 mt-1">{errors.delivery_city}</p>
@@ -241,29 +257,32 @@ export default function Checkout({ cart, zones, bankDetails }: CheckoutProps) {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1">
+                    <label htmlFor="checkout-landmark" className="block text-xs font-semibold text-gray-700 mb-1">
                       Notable Landmark
                     </label>
                     <input
+                      id="checkout-landmark"
                       type="text"
                       value={data.delivery_landmark}
                       onChange={(e) => setData("delivery_landmark", e.target.value)}
                       placeholder="e.g. Near Admiralty Way roundabout"
-                      className="w-full text-xs rounded-md border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
+                      className="w-full text-base sm:text-xs rounded-md border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
                     />
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-gray-700 mb-1">
+                    <label htmlFor="checkout-address" className="block text-xs font-semibold text-gray-700 mb-1">
                       Full Street Address *
                     </label>
                     <textarea
+                      id="checkout-address"
                       rows={2}
+                      autoComplete="street-address"
                       required
                       value={data.delivery_address}
                       onChange={(e) => setData("delivery_address", e.target.value)}
                       placeholder="House number, street name, estate name, apartment number"
-                      className="w-full text-xs rounded-md border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
+                      className="w-full text-base sm:text-xs rounded-md border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
                     />
                     {errors.delivery_address && (
                       <p className="text-[11px] text-rose-600 mt-1">{errors.delivery_address}</p>
@@ -271,15 +290,16 @@ export default function Checkout({ cart, zones, bankDetails }: CheckoutProps) {
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-gray-700 mb-1">
+                    <label htmlFor="checkout-instructions" className="block text-xs font-semibold text-gray-700 mb-1">
                       Delivery Instructions (Optional)
                     </label>
                     <input
+                      id="checkout-instructions"
                       type="text"
                       value={data.delivery_instructions}
                       onChange={(e) => setData("delivery_instructions", e.target.value)}
                       placeholder="e.g. Call recipient upon arrival"
-                      className="w-full text-xs rounded-md border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
+                      className="w-full text-base sm:text-xs rounded-md border-gray-300 focus:border-brand-emerald-500 focus:ring-brand-emerald-500"
                     />
                   </div>
                 </div>
@@ -352,15 +372,15 @@ export default function Checkout({ cart, zones, bankDetails }: CheckoutProps) {
                 </div>
 
                 {data.payment_method === "bank_transfer" && (
-                  <div className="p-4 bg-brand-cream rounded-lg border border-brand-gold/30 text-xs space-y-1 mt-3">
+                  <div className="p-4 bg-brand-cream rounded-lg border border-brand-gold/30 text-xs space-y-1 mt-3 gc-panel-reveal [overflow-wrap:anywhere]">
                     <div className="font-semibold text-brand-emerald-900">
                       Corporate Bank Account:
                     </div>
-                    <div className="text-gray-700 font-mono text-xs">
+                    <div className="text-gray-700 font-mono text-xs break-words">
                       <strong>Bank:</strong> {bankDetails.bank_name} &bull;{" "}
                       <strong>Account:</strong> {bankDetails.account_number} ({bankDetails.account_name})
                     </div>
-                    <p className="text-[11px] text-gray-500 pt-1">
+                    <p className="text-[11px] text-gray-600 pt-1">
                       {bankDetails.instructions}
                     </p>
                   </div>
@@ -369,25 +389,25 @@ export default function Checkout({ cart, zones, bankDetails }: CheckoutProps) {
             </div>
 
             {/* Right Column: Order Review Summary & Place Order */}
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-5 min-w-0">
               <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-6 sticky top-24">
                 <h3 className="font-serif text-lg font-medium text-brand-charcoal border-b pb-3">
                   Summary & Line Items
                 </h3>
 
                 {/* Items Mini List */}
-                <div className="max-h-60 overflow-y-auto divide-y divide-gray-100 text-xs">
+                <div className="max-h-60 overflow-y-auto overscroll-contain divide-y divide-gray-100 text-xs">
                   {cart.items.map((item) => (
-                    <div key={item.key} className="py-2.5 flex items-center justify-between">
-                      <div>
-                        <div className="font-medium text-brand-charcoal line-clamp-1">
+                    <div key={item.key} className="py-2.5 flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <div className="font-medium text-brand-charcoal line-clamp-1 break-words">
                           {item.name}
                         </div>
-                        <div className="text-[11px] text-gray-400">
-                          {item.quantity} {item.is_fabric ? "m" : "unit(s)"} {item.size && `• Size: ${item.size}`}
+                        <div className="text-[11px] text-gray-500 tabular-nums">
+                          {item.quantity} {item.is_fabric ? "m" : item.quantity === 1 ? "unit" : "units"} {item.size && `• Size: ${item.size}`}
                         </div>
                       </div>
-                      <div className="font-semibold text-brand-charcoal text-right">
+                      <div className="font-semibold text-brand-charcoal text-right tabular-nums shrink-0">
                         {formatNaira(item.line_total)}
                       </div>
                     </div>
@@ -396,27 +416,28 @@ export default function Checkout({ cart, zones, bankDetails }: CheckoutProps) {
 
                 {/* Totals Breakdown */}
                 <div className="space-y-3 pt-3 border-t text-xs">
-                  <div className="flex justify-between text-gray-600">
+                  <div className="flex justify-between gap-2 text-gray-600">
                     <span>Products Subtotal</span>
-                    <span className="font-semibold text-brand-charcoal">
+                    <span className="font-semibold text-brand-charcoal tabular-nums shrink-0">
                       {formatNaira(cart.subtotal)}
                     </span>
                   </div>
 
                   {discountAmount > 0 && (
-                    <div className="flex justify-between text-emerald-700 bg-emerald-50/70 p-2 rounded-lg border border-emerald-200">
-                      <span>Applied Discounts ({cart.coupon ? `Coupon ${cart.coupon.code}` : "Rewards"})</span>
-                      <span className="font-bold">
+                    <div className="flex justify-between gap-2 text-emerald-700 bg-emerald-50/70 p-2 rounded-lg border border-emerald-200">
+                      <span className="min-w-0 break-words">Applied Discounts ({cart.coupon ? `Coupon ${cart.coupon.code}` : "Rewards"})</span>
+                      <span className="font-bold tabular-nums shrink-0">
                         -{formatNaira(discountAmount)}
                       </span>
                     </div>
                   )}
 
-                  <div className="flex justify-between text-gray-600">
-                    <div>
+                  <div className="flex justify-between gap-2 text-gray-600">
+                    <div className="min-w-0">
                       <span>Delivery Fee ({data.delivery_state})</span>
-                      <div className="text-[10px] text-gray-400">
-                        {currentZone?.estimated_delivery_days ?? 3} business days
+                      <div className="text-[10px] text-gray-500 tabular-nums">
+                        {currentZone?.estimated_delivery_days ?? 3}{" "}
+                        {(currentZone?.estimated_delivery_days ?? 3) === 1 ? "business day" : "business days"}
                       </div>
                     </div>
                     <span className="font-semibold text-brand-charcoal">

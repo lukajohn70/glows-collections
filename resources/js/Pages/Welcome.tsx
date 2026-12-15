@@ -199,18 +199,18 @@ export default function Welcome({
               {/* Trust Badges */}
               <div className="pt-8 border-t border-white/15 grid grid-cols-3 gap-4 text-center lg:text-left">
                 <div>
-                  <p className="text-xl sm:text-2xl font-serif text-brand-gold font-bold">
+                  <p className="text-xl sm:text-2xl font-serif text-brand-gold font-bold tabular-nums">
                     100%
                   </p>
-                  <p className="text-[11px] text-gray-400 uppercase tracking-wider">
+                  <p className="text-[11px] text-gray-300 uppercase tracking-wider">
                     Authentic Fabrics
                   </p>
                 </div>
                 <div>
-                  <p className="text-xl sm:text-2xl font-serif text-brand-gold font-bold">
+                  <p className="text-xl sm:text-2xl font-serif text-brand-gold font-bold tabular-nums">
                     36
                   </p>
-                  <p className="text-[11px] text-gray-400 uppercase tracking-wider">
+                  <p className="text-[11px] text-gray-300 uppercase tracking-wider">
                     States Delivery
                   </p>
                 </div>
@@ -218,7 +218,7 @@ export default function Welcome({
                   <p className="text-xl sm:text-2xl font-serif text-brand-gold font-bold">
                     Bespoke
                   </p>
-                  <p className="text-[11px] text-gray-400 uppercase tracking-wider">
+                  <p className="text-[11px] text-gray-300 uppercase tracking-wider">
                     Assisted Invoices
                   </p>
                 </div>
@@ -234,6 +234,14 @@ export default function Welcome({
                   <img
                     src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1000&q=80"
                     alt="Glows Collections Luxury Editorial"
+                    width={1000}
+                    height={1200}
+                    fetchPriority="high"
+                    loading="eager"
+                    decoding="sync"
+                    onError={(e) => {
+                      e.currentTarget.src = "/images/icon-sm.png";
+                    }}
                     className="w-full h-[460px] object-cover object-center"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-6">
@@ -241,9 +249,9 @@ export default function Welcome({
                       <span className="text-[10px] uppercase tracking-widest text-brand-gold-300 font-semibold">
                         Editorial Feature
                       </span>
-                      <h3 className="text-xl font-serif text-white font-medium">
+                      <h2 className="text-xl font-serif text-white font-medium">
                         The Heritage & Modernity Capsule
-                      </h3>
+                      </h2>
                       <p className="text-xs text-gray-300">
                         Bridging African royalty with contemporary luxury tailoring.
                       </p>
@@ -278,7 +286,9 @@ export default function Welcome({
               <img
                 src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80"
                 alt="Men's Fashion"
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover transition-transform duration-[250ms] ease-ease-out-expo group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent flex flex-col justify-end p-6">
                 <span className="text-xs text-brand-gold-300 uppercase tracking-widest font-semibold">
@@ -301,7 +311,9 @@ export default function Welcome({
               <img
                 src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80"
                 alt="Women's Fashion"
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover transition-transform duration-[250ms] ease-ease-out-expo group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent flex flex-col justify-end p-6">
                 <span className="text-xs text-brand-gold-300 uppercase tracking-widest font-semibold">
@@ -392,13 +404,15 @@ export default function Welcome({
                 <Link
                   key={col.id}
                   href={`/shop?collection=${col.slug}`}
-                  className="group relative h-80 rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-500 border border-brand-gold/30"
+                  className="group relative h-80 rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-200 border border-brand-gold/30"
                 >
                   {col.banner_image ? (
                     <img
                       src={col.banner_image}
                       alt={col.name}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover transition-transform duration-[250ms] ease-ease-out-expo group-hover:scale-105"
                     />
                   ) : (
                     <div className="w-full h-full bg-gradient-to-br from-brand-emerald-950 via-brand-charcoal to-brand-emerald-900" />
@@ -407,7 +421,7 @@ export default function Welcome({
                     <span className="text-[10px] uppercase tracking-widest font-bold text-brand-gold bg-black/40 backdrop-blur-xs px-2.5 py-1 rounded w-max border border-brand-gold/30 mb-2">
                       Limited Capsule
                     </span>
-                    <h3 className="text-xl font-serif font-bold text-white group-hover:text-brand-gold-300 transition">
+                    <h3 className="text-xl font-serif font-bold text-white group-hover:text-brand-gold-300 transition-colors">
                       {col.name}
                     </h3>
                     {col.description && (
@@ -415,8 +429,9 @@ export default function Welcome({
                         {col.description}
                       </p>
                     )}
-                    <span className="text-xs text-white/90 font-semibold mt-3 inline-flex items-center group-hover:text-brand-gold transition">
-                      Explore Capsule ({col.products_count ?? 0} pieces) <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+                    <span className="text-xs text-white/90 font-semibold mt-3 inline-flex items-center group-hover:text-brand-gold transition-colors tabular-nums">
+                      Explore Capsule ({(col.products_count ?? 0).toLocaleString()}{" "}
+                      {(col.products_count ?? 0) === 1 ? "piece" : "pieces"}) <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
                     </span>
                   </div>
                 </Link>
@@ -450,18 +465,23 @@ export default function Welcome({
             {displayProducts.map((product) => (
               <Card
                 key={product.id}
-                className="group border border-gray-100 hover:border-brand-gold/40 transition-all duration-300 overflow-hidden shadow-sm hover:shadow-xl"
+                className="gc-featured-card group border border-gray-100 hover:border-brand-gold/40 transition-[border-color,box-shadow] duration-200 overflow-hidden shadow-sm hover:shadow-xl"
               >
                 <div className="relative aspect-[3/4] bg-gray-50 overflow-hidden">
                   <img
                     src={product.image}
                     alt={product.name}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    loading="lazy"
+                    decoding="async"
+                    onError={(e) => {
+                      e.currentTarget.src = "/images/icon-sm.png";
+                    }}
+                    className="w-full h-full object-cover transition-transform duration-[250ms] ease-ease-out-expo group-hover:scale-105"
                   />
                   {product.tag && (
                     <Badge
                       variant="secondary"
-                      className="absolute top-3 left-3 bg-white/95 text-brand-charcoal font-medium text-[10px] tracking-wider uppercase border border-brand-gold/30 shadow-sm"
+                      className="absolute top-3 left-3 bg-white/95 text-brand-charcoal font-medium text-[10px] tracking-wider uppercase border border-brand-gold/30 shadow-sm whitespace-nowrap"
                     >
                       {product.tag}
                     </Badge>
@@ -481,7 +501,7 @@ export default function Welcome({
                         category: { name: product.category },
                       });
                     }}
-                    className="absolute top-3 right-3 p-2 rounded-full bg-white/90 backdrop-blur-sm text-gray-500 hover:text-rose-500 transition shadow hover:scale-110 active:scale-95 z-10"
+                    className="absolute top-3 right-3 p-2 rounded-full bg-white/90 backdrop-blur-sm text-gray-600 hover:text-rose-500 transition-[transform,color] duration-150 ease-ease-out-expo shadow hover:scale-110 active:scale-[0.95] z-10"
                     aria-label={isInWishlist(product.id) ? "Remove from Wishlist" : "Add to Wishlist"}
                     title={isInWishlist(product.id) ? "Saved in Wishlist" : "Save to Wishlist"}
                   >
@@ -489,13 +509,13 @@ export default function Welcome({
                       className={`w-4 h-4 transition-colors ${
                         isInWishlist(product.id)
                           ? "fill-rose-500 text-rose-500"
-                          : "text-gray-400"
+                          : "text-gray-500"
                       }`}
                     />
                   </button>
 
                   {/* Quick Action Overlay */}
-                  <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex justify-center">
+                  <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/60 to-transparent sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity duration-200 flex justify-center">
                     <Button
                       variant="gold"
                       size="sm"
@@ -503,25 +523,25 @@ export default function Welcome({
                       asChild
                     >
                       <Link href={`/shop/products/${product.slug || product.id}`}>
-                        <ShoppingBag className="w-3.5 h-3.5 mr-1.5" />
+                        <ShoppingBag className="w-3.5 h-3.5 mr-1.5 shrink-0" />
                         Select Options
                       </Link>
                     </Button>
                   </div>
                 </div>
 
-                <CardContent className="p-5 space-y-2">
-                  <div className="flex items-center justify-between text-xs text-gray-400 uppercase tracking-wider">
-                    <span>{product.division}</span>
-                    <span>{product.category}</span>
+                <CardContent className="p-5 space-y-2 min-w-0">
+                  <div className="flex items-center justify-between gap-2 text-xs text-gray-500 uppercase tracking-wider min-w-0">
+                    <span className="truncate">{product.division}</span>
+                    <span className="truncate">{product.category}</span>
                   </div>
-                  <h4 className="font-serif text-lg font-medium text-brand-charcoal group-hover:text-brand-emerald-700 transition">
+                  <h3 className="font-serif text-lg font-medium text-brand-charcoal group-hover:text-brand-emerald-700 transition-colors line-clamp-2 break-words">
                     <Link href={`/shop/products/${product.slug || product.id}`}>
                       {product.name}
                     </Link>
-                  </h4>
+                  </h3>
                   <div className="flex items-baseline space-x-2 pt-1">
-                    <span className="text-base font-semibold text-brand-charcoal">
+                    <span className="text-base font-semibold text-brand-charcoal tabular-nums">
                       {formatNaira(product.price)}
                     </span>
                     {product.isFabric && (
@@ -559,15 +579,15 @@ export default function Welcome({
                 stylists via assisted WhatsApp invoices, your experience is designed
                 to be seamless and dependable.
               </p>
-              <div className="pt-4 flex items-center space-x-6">
+              <div className="pt-4 flex flex-wrap items-center gap-4 sm:gap-6">
                 <div className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-5 h-5 text-brand-gold" />
+                  <CheckCircle2 className="w-5 h-5 text-brand-gold shrink-0" />
                   <span className="text-xs uppercase tracking-wider font-medium">
                     Custom Sizing Available
                   </span>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-5 h-5 text-brand-gold" />
+                  <CheckCircle2 className="w-5 h-5 text-brand-gold shrink-0" />
                   <span className="text-xs uppercase tracking-wider font-medium">
                     Decimal Metre Cuts
                   </span>
@@ -579,11 +599,15 @@ export default function Welcome({
               <img
                 src="https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&w=600&q=80"
                 alt="Fabric Tailoring"
+                loading="lazy"
+                decoding="async"
                 className="rounded-xl shadow-lg border border-brand-gold/30 object-cover h-64 w-full"
               />
               <img
                 src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=600&q=80"
                 alt="Ready to Wear Collection"
+                loading="lazy"
+                decoding="async"
                 className="rounded-xl shadow-lg border border-brand-gold/30 object-cover h-64 w-full mt-8"
               />
             </div>
