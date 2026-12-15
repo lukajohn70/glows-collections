@@ -17,14 +17,19 @@ if grep -qE '^APP_KEY=\s*$' .env; then
 fi
 
 echo "3. Building frontend assets..."
-if command -v npm >/dev/null 2>&1; then
+NODE_MAJOR=0
+if command -v node >/dev/null 2>&1; then
+    NODE_MAJOR=$(node -v | sed 's/^v//' | cut -d. -f1 || echo 0)
+fi
+
+if command -v npm >/dev/null 2>&1 && [ "${NODE_MAJOR:-0}" -ge 20 ]; then
     npm ci
     npm run build
 elif [ ! -f "public/build/manifest.json" ]; then
-    echo "Warning: npm is not installed and public/build/manifest.json is missing."
+    echo "Warning: Node.js 20+ / npm is unavailable and public/build/manifest.json is missing."
     echo "Run 'npm run build' locally and upload the public/build directory before serving requests."
 else
-    echo "npm not found; using existing public/build/manifest.json."
+    echo "Node.js 20+ / npm not available; using existing public/build/manifest.json."
 fi
 
 echo "4. Linking public storage..."
